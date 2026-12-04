@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "dire:meteoric_iron_nugget"
+    }
+  },
+  "result": {
+    "item": "dire:meteoric_iron_ingot"
+  }
+}

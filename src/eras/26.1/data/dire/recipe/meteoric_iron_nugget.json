@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "dire:meteoric_iron_ingot"
+  ],
+  "result": {
+    "id": "dire:meteoric_iron_nugget",
+    "count": 9
+  }
+}

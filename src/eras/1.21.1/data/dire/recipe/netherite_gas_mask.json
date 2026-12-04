@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": {
+    "item": "minecraft:netherite_helmet"
+  },
+  "addition": {
+    "item": "dire:gas_mask"
+  },
+  "result": {
+    "id": "dire:netherite_gas_mask"
+  },
+  "template": []
+}

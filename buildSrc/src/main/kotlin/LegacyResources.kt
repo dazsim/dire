@@ -10,14 +10,24 @@ fun ProcessResources.legacyFolders() {
             .replace("/tags/entity_type/", "/tags/entity_types/")
             .replace("/recipe/", "/recipes/")
             .replace("/advancement/", "/advancements/")
+            .replace("/loot_table/", "/loot_tables/")
     }
 }
 
-// before 1.21.2 the mask layer is read from textures/models/armor; the art stays at the equipment path
-fun ProcessResources.legacyArmorTexture(texture: File, target: String) {
-    from(texture) {
-        into(target.substringBeforeLast('/'))
-        rename { target.substringAfterLast('/') }
+// before 1.21.2 armour layers are read from textures/models/armor; the art stays at the equipment paths.
+// 1.20.1 masks go through the vanilla lookup (minecraft:dire_<name>), the reinforced overlay is drawn by Dire itself.
+fun ProcessResources.legacyArmorTextures(resources: File, modId: String, legacy: Boolean) {
+    val root = File(resources, "assets/$modId/textures/entity/equipment")
+    for ((dir, layer) in listOf("humanoid" to 1, "humanoid_leggings" to 2)) {
+        File(root, dir).listFiles { f -> f.extension == "png" }?.forEach { f ->
+            val name = f.nameWithoutExtension
+            val target = if (legacy && name != "reinforced") "assets/minecraft/textures/models/armor/${modId}_${name}_layer_$layer.png"
+                else "assets/$modId/textures/models/armor/${name}_layer_$layer.png"
+            from(f) {
+                into(target.substringBeforeLast('/'))
+                rename { target.substringAfterLast('/') }
+            }
+        }
     }
     exclude("assets/*/equipment/**", "assets/*/textures/entity/equipment/**")
 }

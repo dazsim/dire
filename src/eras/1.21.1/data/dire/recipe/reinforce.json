@@ -1,0 +1,9 @@
+{
+  "type": "dire:reinforce",
+  "base": {
+    "tag": "dire:reinforceable"
+  },
+  "addition": {
+    "item": "dire:meteoric_iron_ingot"
+  }
+}

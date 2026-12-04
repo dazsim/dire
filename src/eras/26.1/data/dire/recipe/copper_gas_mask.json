@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "minecraft:copper_helmet",
+  "addition": "dire:gas_mask",
+  "result": {
+    "id": "dire:copper_gas_mask"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "dire:diamond_gas_mask",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "dire:netherite_gas_mask"
+  },
+  "template": "minecraft:netherite_upgrade_smithing_template"
+}

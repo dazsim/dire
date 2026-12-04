@@ -2,6 +2,7 @@ package com.workshopcraft.dire.neoforge;
 
 //? if neoforge {
 /*import com.workshopcraft.dire.Dire;
+import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
 import com.workshopcraft.dire.registry.DireContent;
 import net.minecraft.core.registries.Registries;
@@ -23,7 +24,7 @@ public class DireNeoForge {
     public DireNeoForge(IEventBus modBus) {
         Dire.init(FMLPaths.CONFIGDIR.get());
         //? if <1.21.2 {
-        /^DireContent.GAS_MASK_MATERIAL = DeferredHolder.create(Registries.ARMOR_MATERIAL, Dire.id("gas_mask"));
+        /^DireContent.armorMaterials().keySet().forEach(id -> DireContent.MATERIALS.put(id, DeferredHolder.create(Registries.ARMOR_MATERIAL, Dire.id(id))));
         ^///?}
         modBus.addListener(DireNeoForge::onRegister);
         modBus.addListener(DireNeoForge::onTabs);
@@ -34,16 +35,17 @@ public class DireNeoForge {
 
     private static void onRegister(RegisterEvent e) {
         //? if <1.21.2 {
-        /^e.register(Registries.ARMOR_MATERIAL, h -> h.register(Dire.id("gas_mask"), DireContent.gasMaskMaterial()));
+        /^e.register(Registries.ARMOR_MATERIAL, h -> DireContent.armorMaterials().forEach((id, m) -> h.register(Dire.id(id), m)));
         ^///?}
+        e.register(Registries.DATA_COMPONENT_TYPE, h -> DireContent.registerComponents(h::register));
+        e.register(Registries.RECIPE_SERIALIZER, h -> DireContent.registerRecipeSerializers(h::register));
         e.register(Registries.BLOCK, h -> DireContent.registerBlocks(h::register));
         e.register(Registries.ITEM, h -> DireContent.registerItems(h::register));
         e.register(Registries.PARTICLE_TYPE, h -> DireContent.registerParticles(h::register));
     }
 
     private static void onTabs(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == DireContent.COMBAT_TAB) e.accept(DireContent.GAS_MASK);
-        if (e.getTabKey() == DireContent.INGREDIENTS_TAB) e.accept(DireContent.BOTTLE_OF_GAS);
+        DireContent.tabItems(e.getTabKey()).forEach(e::accept);
     }
 
     private static void onDeath(LivingDeathEvent e) {
@@ -51,7 +53,7 @@ public class DireNeoForge {
     }
 
     private static void onUseItem(PlayerInteractEvent.RightClickItem e) {
-        if (GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
+        if (DireArmor.useInHand(e.getEntity(), e.getHand()) || GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.SUCCESS);
         }

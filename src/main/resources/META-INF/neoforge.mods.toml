@@ -8,6 +8,8 @@ displayName = "${name}"
 authors = "${author}"
 description = '''${description}'''
 ${logo_key} = "dire_logo.png"
+[[mixins]]
+config = "dire.mixins.json"
 [[dependencies.${id}]]
 modId = "neoforge"
 type = "required"

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": {
+    "item": "minecraft:iron_helmet"
+  },
+  "addition": {
+    "item": "dire:gas_mask"
+  },
+  "result": {
+    "id": "dire:iron_gas_mask"
+  },
+  "template": []
+}

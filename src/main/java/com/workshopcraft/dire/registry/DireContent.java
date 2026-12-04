@@ -1,6 +1,11 @@
 package com.workshopcraft.dire.registry;
 
 import com.workshopcraft.dire.Dire;
+import com.workshopcraft.dire.armor.FilterKind;
+import com.workshopcraft.dire.armor.FilterRecipe;
+import com.workshopcraft.dire.armor.MaskItem;
+import com.workshopcraft.dire.armor.MaskTier;
+import com.workshopcraft.dire.armor.ReinforceRecipe;
 import com.workshopcraft.dire.gas.GasBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,9 +18,12 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -23,101 +31,180 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
-import java.util.Map;
 //?} else if >=1.20.5 {
 /*import net.minecraft.core.Holder;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
-import java.util.List;
-import java.util.Map;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 *///?} else {
 /*import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
 *///?}
+//? if >=1.20.5 {
+import com.workshopcraft.dire.armor.FilterState;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.Unit;
+//?}
 
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 
 public final class DireContent {
     public static final TagKey<Block> IGNITES_GAS = TagKey.create(Registries.BLOCK, Dire.id("ignites_gas"));
     public static final TagKey<EntityType<?>> SMALL_GAS_SOURCES = TagKey.create(Registries.ENTITY_TYPE, Dire.id("releases_small_gas"));
     public static final TagKey<EntityType<?>> LARGE_GAS_SOURCES = TagKey.create(Registries.ENTITY_TYPE, Dire.id("releases_large_gas"));
+    public static final TagKey<EntityType<?>> RAMMING_MOBS = TagKey.create(Registries.ENTITY_TYPE, Dire.id("ramming_mobs"));
     public static final TagKey<Item> HELD_IGNITES_GAS = TagKey.create(Registries.ITEM, Dire.id("held_ignites_gas"));
     public static final TagKey<Item> REPAIRS_GAS_MASK = TagKey.create(Registries.ITEM, Dire.id("repairs_gas_mask"));
+    public static final TagKey<DamageType> REINFORCEMENT_RESISTS = TagKey.create(Registries.DAMAGE_TYPE, Dire.id("reinforcement_resists"));
     public static final ResourceKey<DamageType> GAS_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Dire.id("gas"));
+    public static final ResourceKey<DamageType> METEOR_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Dire.id("meteor"));
 
     //? if >=1.21.2 {
     public static final ArmorMaterial GAS_MASK_MATERIAL = new ArmorMaterial(15, Map.of(ArmorType.HELMET, 1), 10,
             SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, REPAIRS_GAS_MASK,
             ResourceKey.create(EquipmentAssets.ROOT_ID, Dire.id("gas_mask")));
-    //?} else if >=1.20.5 {
-    /*
-    public static Holder<ArmorMaterial> GAS_MASK_MATERIAL;
 
-    public static ArmorMaterial gasMaskMaterial() {
-        return new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, 1), 10, SoundEvents.ARMOR_EQUIP_LEATHER,
-                () -> Ingredient.of(REPAIRS_GAS_MASK), List.of(new ArmorMaterial.Layer(Dire.id("gas_mask"))), 0.0F, 0.0F);
+    private static ArmorMaterial maskMaterial(MaskTier t) {
+        var sound = switch (t) {
+            case COPPER -> SoundEvents.ARMOR_EQUIP_COPPER;
+            case IRON -> SoundEvents.ARMOR_EQUIP_IRON;
+            case GOLD -> SoundEvents.ARMOR_EQUIP_GOLD;
+            case DIAMOND -> SoundEvents.ARMOR_EQUIP_DIAMOND;
+            case NETHERITE -> SoundEvents.ARMOR_EQUIP_NETHERITE;
+        };
+        return new ArmorMaterial(t.durability, Map.of(ArmorType.HELMET, t.defense), t.enchantability, sound, t.toughness, t.knockbackResistance,
+                TagKey.create(Registries.ITEM, Dire.id(t.repairTag())), ResourceKey.create(EquipmentAssets.ROOT_ID, Dire.id(t.id)));
+    }
+    //?} else if >=1.20.5 {
+    /*public static final Map<String, Holder<ArmorMaterial>> MATERIALS = new HashMap<>();
+
+    // registered before items: Fabric directly, NeoForge through DeferredHolders
+    public static Map<String, ArmorMaterial> armorMaterials() {
+        Map<String, ArmorMaterial> out = new LinkedHashMap<>();
+        out.put("gas_mask", new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, 1), 10, SoundEvents.ARMOR_EQUIP_LEATHER,
+                () -> Ingredient.of(REPAIRS_GAS_MASK), List.of(new ArmorMaterial.Layer(Dire.id("gas_mask"))), 0.0F, 0.0F));
+        for (MaskTier t : MaskTier.values()) {
+            Holder<SoundEvent> sound = switch (t) {
+                case COPPER, IRON -> SoundEvents.ARMOR_EQUIP_IRON;
+                case GOLD -> SoundEvents.ARMOR_EQUIP_GOLD;
+                case DIAMOND -> SoundEvents.ARMOR_EQUIP_DIAMOND;
+                case NETHERITE -> SoundEvents.ARMOR_EQUIP_NETHERITE;
+            };
+            TagKey<Item> repair = TagKey.create(Registries.ITEM, Dire.id(t.repairTag()));
+            out.put(t.id, new ArmorMaterial(Map.of(ArmorItem.Type.HELMET, t.defense), t.enchantability, sound,
+                    () -> Ingredient.of(repair), List.of(new ArmorMaterial.Layer(Dire.id(t.id))), t.toughness, t.knockbackResistance));
+        }
+        return out;
     }
     *///?} else {
-    /*public static final ArmorMaterial GAS_MASK_MATERIAL = new ArmorMaterial() {
-        @Override
-        public int getDurabilityForType(ArmorItem.Type type) {
-            return 11 * 15;
-        }
+    /*public static final ArmorMaterial GAS_MASK_MATERIAL = material("gas_mask", 15, 1, 10, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, REPAIRS_GAS_MASK);
 
-        @Override
-        public int getDefenseForType(ArmorItem.Type type) {
-            return 1;
-        }
+    private static ArmorMaterial maskMaterial(MaskTier t) {
+        SoundEvent sound = switch (t) {
+            case COPPER, IRON -> SoundEvents.ARMOR_EQUIP_IRON;
+            case GOLD -> SoundEvents.ARMOR_EQUIP_GOLD;
+            case DIAMOND -> SoundEvents.ARMOR_EQUIP_DIAMOND;
+            case NETHERITE -> SoundEvents.ARMOR_EQUIP_NETHERITE;
+        };
+        return material(t.id, t.durability, t.defense, t.enchantability, sound, t.toughness, t.knockbackResistance,
+                TagKey.create(Registries.ITEM, Dire.id(t.repairTag())));
+    }
 
-        @Override
-        public int getEnchantmentValue() {
-            return 10;
-        }
+    // the layer texture is assets/minecraft/textures/models/armor/dire_<name>_layer_1.png
+    private static ArmorMaterial material(String name, int durability, int defense, int enchantability, SoundEvent sound,
+                                          float toughness, float knockback, TagKey<Item> repair) {
+        return new ArmorMaterial() {
+            @Override
+            public int getDurabilityForType(ArmorItem.Type type) {
+                return 11 * durability;
+            }
 
-        @Override
-        public SoundEvent getEquipSound() {
-            return SoundEvents.ARMOR_EQUIP_LEATHER;
-        }
+            @Override
+            public int getDefenseForType(ArmorItem.Type type) {
+                return defense;
+            }
 
-        @Override
-        public Ingredient getRepairIngredient() {
-            return Ingredient.of(REPAIRS_GAS_MASK);
-        }
+            @Override
+            public int getEnchantmentValue() {
+                return enchantability;
+            }
 
-        @Override
-        public String getName() {
-            return "dire_gas_mask";
-        }
+            @Override
+            public SoundEvent getEquipSound() {
+                return sound;
+            }
 
-        @Override
-        public float getToughness() {
-            return 0.0F;
-        }
+            @Override
+            public Ingredient getRepairIngredient() {
+                return Ingredient.of(repair);
+            }
 
-        @Override
-        public float getKnockbackResistance() {
-            return 0.0F;
-        }
-    };
+            @Override
+            public String getName() {
+                return "dire_" + name;
+            }
+
+            @Override
+            public float getToughness() {
+                return toughness;
+            }
+
+            @Override
+            public float getKnockbackResistance() {
+                return knockback;
+            }
+        };
+    }
     *///?}
+
+    //? if >=1.20.5 {
+    public static final DataComponentType<FilterState> FILTER_COMPONENT = DataComponentType.<FilterState>builder()
+            .persistent(FilterState.CODEC).networkSynchronized(FilterState.STREAM_CODEC).build();
+    public static final DataComponentType<Unit> REINFORCED_COMPONENT = DataComponentType.<Unit>builder()
+            .persistent(Unit.CODEC).networkSynchronized(StreamCodec.unit(Unit.INSTANCE)).build();
+    //?}
 
     public static final ResourceKey<CreativeModeTab> COMBAT_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("combat"));
     public static final ResourceKey<CreativeModeTab> INGREDIENTS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("ingredients"));
+    public static final ResourceKey<CreativeModeTab> NATURAL_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("natural_blocks"));
+    public static final ResourceKey<CreativeModeTab> BUILDING_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("building_blocks"));
 
     public static GasBlock GAS;
+    public static Block METEORIC_IRON_ORE;
+    public static Block METEORIC_IRON_BLOCK;
     public static Item BOTTLE_OF_GAS;
     public static Item GAS_MASK;
+    public static Item RAW_METEORIC_IRON;
+    public static Item METEORIC_IRON_INGOT;
+    public static Item METEORIC_IRON_NUGGET;
+    public static Item METEORIC_IRON_ORE_ITEM;
+    public static Item METEORIC_IRON_BLOCK_ITEM;
+    public static final Map<MaskTier, Item> MASKS = new EnumMap<>(MaskTier.class);
+    public static final Map<FilterKind, Item> FILTERS = new EnumMap<>(FilterKind.class);
     public static final SimpleParticleType GAS_WISP = new SimpleParticleType(false) {};
 
     private DireContent() {}
 
+    private static BlockBehaviour.Properties block(String name) {
+        //? if >=1.21.2 {
+        return BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, Dire.id(name)));
+        //?} else {
+        /*return BlockBehaviour.Properties.of();
+        *///?}
+    }
+
     public static void registerBlocks(BiConsumer<Identifier, Block> r) {
-        BlockBehaviour.Properties props = BlockBehaviour.Properties.of()
-                //? if >=1.21.2
-                .setId(ResourceKey.create(Registries.BLOCK, Dire.id("gas")))
+        BlockBehaviour.Properties props = block("gas")
                 .mapColor(MapColor.NONE)
                 .replaceable()
                 //? if >=1.21.2 {
@@ -135,6 +222,12 @@ public final class DireContent {
                 //?}
         GAS = new GasBlock(props);
         r.accept(Dire.id("gas"), GAS);
+        METEORIC_IRON_ORE = new Block(block("meteoric_iron_ore").mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F, 6.0F));
+        r.accept(Dire.id("meteoric_iron_ore"), METEORIC_IRON_ORE);
+        // meteors will not break it (Darren 2026-12-04), so it resists explosions like obsidian
+        METEORIC_IRON_BLOCK = new Block(block("meteoric_iron_block").mapColor(MapColor.TERRACOTTA_BROWN).requiresCorrectToolForDrops()
+                .strength(6.0F, 1200.0F).sound(SoundType.NETHERITE_BLOCK));
+        r.accept(Dire.id("meteoric_iron_block"), METEORIC_IRON_BLOCK);
     }
 
     private static Item.Properties item(String name) {
@@ -145,22 +238,92 @@ public final class DireContent {
         *///?}
     }
 
+    private static Item blockItem(String name, Block block) {
+        //? if >=1.21.2 {
+        return new BlockItem(block, item(name).useBlockDescriptionPrefix());
+        //?} else {
+        /*return new BlockItem(block, item(name));
+        *///?}
+    }
+
     public static void registerItems(BiConsumer<Identifier, Item> r) {
         BOTTLE_OF_GAS = new Item(item("bottle_of_gas").stacksTo(16));
         r.accept(Dire.id("bottle_of_gas"), BOTTLE_OF_GAS);
         //? if >=1.21.2 {
         GAS_MASK = new Item(item("gas_mask").humanoidArmor(GAS_MASK_MATERIAL, ArmorType.HELMET));
         //?} else if >=1.20.5 {
-        /*GAS_MASK = new ArmorItem(GAS_MASK_MATERIAL, ArmorItem.Type.HELMET, item("gas_mask").durability(ArmorItem.Type.HELMET.getDurability(15)));
+        /*GAS_MASK = new ArmorItem(MATERIALS.get("gas_mask"), ArmorItem.Type.HELMET, item("gas_mask").durability(ArmorItem.Type.HELMET.getDurability(15)));
         *///?} else {
         /*GAS_MASK = new ArmorItem(GAS_MASK_MATERIAL, ArmorItem.Type.HELMET, item("gas_mask"));
         *///?}
         r.accept(Dire.id("gas_mask"), GAS_MASK);
+        for (MaskTier t : MaskTier.values()) {
+            Item.Properties p = item(t.id);
+            if (t == MaskTier.NETHERITE) p = p.fireResistant();
+            //? if >=1.21.2 {
+            Item mask = new MaskItem(t, p.humanoidArmor(maskMaterial(t), ArmorType.HELMET));
+            //?} else if >=1.20.5 {
+            /*Item mask = new MaskItem(t, MATERIALS.get(t.id), p.durability(ArmorItem.Type.HELMET.getDurability(t.durability)));
+            *///?} else {
+            /*Item mask = new MaskItem(t, maskMaterial(t), p);
+            *///?}
+            MASKS.put(t, mask);
+            r.accept(Dire.id(t.id), mask);
+        }
+        for (FilterKind k : FilterKind.values()) {
+            Item filter = new Item(item(k.id).durability(k.life()));
+            FILTERS.put(k, filter);
+            r.accept(Dire.id(k.id), filter);
+        }
+        RAW_METEORIC_IRON = new Item(item("raw_meteoric_iron"));
+        r.accept(Dire.id("raw_meteoric_iron"), RAW_METEORIC_IRON);
+        METEORIC_IRON_INGOT = new Item(item("meteoric_iron_ingot"));
+        r.accept(Dire.id("meteoric_iron_ingot"), METEORIC_IRON_INGOT);
+        METEORIC_IRON_NUGGET = new Item(item("meteoric_iron_nugget"));
+        r.accept(Dire.id("meteoric_iron_nugget"), METEORIC_IRON_NUGGET);
+        METEORIC_IRON_ORE_ITEM = blockItem("meteoric_iron_ore", METEORIC_IRON_ORE);
+        r.accept(Dire.id("meteoric_iron_ore"), METEORIC_IRON_ORE_ITEM);
+        METEORIC_IRON_BLOCK_ITEM = blockItem("meteoric_iron_block", METEORIC_IRON_BLOCK);
+        r.accept(Dire.id("meteoric_iron_block"), METEORIC_IRON_BLOCK_ITEM);
     }
 
     public static void registerParticles(BiConsumer<Identifier, ParticleType<?>> r) {
         r.accept(Dire.id("gas_wisp"), GAS_WISP);
     }
+
+    //? if >=1.20.5 {
+    public static void registerComponents(BiConsumer<Identifier, DataComponentType<?>> r) {
+        r.accept(Dire.id("filter"), FILTER_COMPONENT);
+        r.accept(Dire.id("reinforced"), REINFORCED_COMPONENT);
+    }
+    //?}
+
+    public static void registerRecipeSerializers(BiConsumer<Identifier, RecipeSerializer<?>> r) {
+        r.accept(Dire.id("mask_filter"), FilterRecipe.SERIALIZER);
+        r.accept(Dire.id("reinforce"), ReinforceRecipe.SERIALIZER);
+    }
+
+    // creative tab contents, by tab
+    public static List<Item> tabItems(ResourceKey<CreativeModeTab> tab) {
+        List<Item> out = new ArrayList<>();
+        if (tab == COMBAT_TAB) {
+            out.add(GAS_MASK);
+            out.addAll(MASKS.values());
+            out.addAll(FILTERS.values());
+        } else if (tab == INGREDIENTS_TAB) {
+            out.add(BOTTLE_OF_GAS);
+            out.add(RAW_METEORIC_IRON);
+            out.add(METEORIC_IRON_INGOT);
+            out.add(METEORIC_IRON_NUGGET);
+        } else if (tab == NATURAL_TAB) {
+            out.add(METEORIC_IRON_ORE_ITEM);
+        } else if (tab == BUILDING_TAB) {
+            out.add(METEORIC_IRON_BLOCK_ITEM);
+        }
+        return out;
+    }
+
+    public static final List<ResourceKey<CreativeModeTab>> TABS = List.of(COMBAT_TAB, INGREDIENTS_TAB, NATURAL_TAB, BUILDING_TAB);
 
     public static <T> BiConsumer<Identifier, T> direct(Registry<? super T> registry) {
         return (id, value) -> Registry.register(registry, id, value);
@@ -168,10 +331,13 @@ public final class DireContent {
 
     public static void registerAllDirect() {
         //? if <1.21.2 && >=1.20.5 {
-        /*GAS_MASK_MATERIAL = Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL, Dire.id("gas_mask"), gasMaskMaterial());
+        /*armorMaterials().forEach((id, m) -> MATERIALS.put(id, Registry.registerForHolder(BuiltInRegistries.ARMOR_MATERIAL, Dire.id(id), m)));
         *///?}
+        //? if >=1.20.5
+        registerComponents(direct(BuiltInRegistries.DATA_COMPONENT_TYPE));
         registerBlocks(direct(BuiltInRegistries.BLOCK));
         registerItems(direct(BuiltInRegistries.ITEM));
         registerParticles(direct(BuiltInRegistries.PARTICLE_TYPE));
+        registerRecipeSerializers(direct(BuiltInRegistries.RECIPE_SERIALIZER));
     }
 }

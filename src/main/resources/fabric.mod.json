@@ -18,6 +18,9 @@
             "com.workshopcraft.dire.fabric.DireFabric"
         ]
     },
+    "mixins": [
+        "dire.mixins.json"
+    ],
     "depends": {
         "fabricloader": ">=${loader}",
         "fabric-api": "*",

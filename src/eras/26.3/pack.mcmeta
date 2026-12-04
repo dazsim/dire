@@ -1,7 +1,0 @@
-{
-    "pack": {
-        "description": "${name}",
-        "min_format": ${pack_min},
-        "max_format": ${pack_max}
-    }
-}

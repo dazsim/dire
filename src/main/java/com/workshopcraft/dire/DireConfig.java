@@ -32,6 +32,15 @@ public final class DireConfig {
     public static boolean heldTorchIgnites = true;
     public static int fuseTicks = 30;
     public static int gasMaskWearPerSecond = 1;
+    public static double leatherMaskGasCut = 0.3;
+    public static double charcoalFilterCut = 0.5;
+    public static double copperFilterCut = 0.8;
+    public static double uraniumFilterCut = 1.0;
+    public static int charcoalFilterSeconds = 600;
+    public static int copperFilterSeconds = 1800;
+    public static int uraniumFilterSeconds = 7200;
+    public static double reinforcedDurabilityBonus = 0.5;
+    public static double reinforcedImpactCutPerPiece = 0.2;
 
     private record Entry(String key, String comment) {}
 
@@ -60,6 +69,15 @@ public final class DireConfig {
         e("heldTorchIgnites", "A player or mob holding a torch (item tag dire:held_ignites_gas) in either hand ignites gas it is standing in.");
         e("fuseTicks", "Ticks of creeper hiss before gas touched by a flame ignites.");
         e("gasMaskWearPerSecond", "Durability a gas mask loses per second spent in gas.");
+        e("leatherMaskGasCut", "Share of gas damage the leather mask stops (0 to 1). Masks above leather without a working filter protect the same.");
+        e("charcoalFilterCut", "Share of gas damage a mask with a charcoal filter stops.");
+        e("copperFilterCut", "Share of gas damage a mask with a copper mesh filter stops.");
+        e("uraniumFilterCut", "Share of gas damage a mask with a uranium filter stops.");
+        e("charcoalFilterSeconds", "Seconds in gas a charcoal filter lasts.");
+        e("copperFilterSeconds", "Seconds in gas a copper mesh filter lasts.");
+        e("uraniumFilterSeconds", "Seconds in gas a uranium filter lasts.");
+        e("reinforcedDurabilityBonus", "Extra durability from Meteoric Iron reinforcement, as a share of the normal durability.");
+        e("reinforcedImpactCutPerPiece", "Share of meteor, goat ram and ravager damage each reinforced armour piece stops. Four pieces stop four times this, up to 0.9.");
     }
 
     private static void e(String key, String comment) {

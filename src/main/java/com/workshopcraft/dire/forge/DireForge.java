@@ -2,6 +2,7 @@ package com.workshopcraft.dire.forge;
 
 //? if forge {
 /*import com.workshopcraft.dire.Dire;
+import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
 import com.workshopcraft.dire.registry.DireContent;
 import net.minecraft.core.registries.Registries;
@@ -35,11 +36,11 @@ public class DireForge {
         e.register(Registries.BLOCK, h -> DireContent.registerBlocks(h::register));
         e.register(Registries.ITEM, h -> DireContent.registerItems(h::register));
         e.register(Registries.PARTICLE_TYPE, h -> DireContent.registerParticles(h::register));
+        e.register(Registries.RECIPE_SERIALIZER, h -> DireContent.registerRecipeSerializers(h::register));
     }
 
     private static void onTabs(BuildCreativeModeTabContentsEvent e) {
-        if (e.getTabKey() == DireContent.COMBAT_TAB) e.accept(DireContent.GAS_MASK);
-        if (e.getTabKey() == DireContent.INGREDIENTS_TAB) e.accept(DireContent.BOTTLE_OF_GAS);
+        DireContent.tabItems(e.getTabKey()).forEach(e::accept);
     }
 
     private static void onDeath(LivingDeathEvent e) {
@@ -47,7 +48,7 @@ public class DireForge {
     }
 
     private static void onUseItem(PlayerInteractEvent.RightClickItem e) {
-        if (GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
+        if (DireArmor.useInHand(e.getEntity(), e.getHand()) || GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.SUCCESS);
         }

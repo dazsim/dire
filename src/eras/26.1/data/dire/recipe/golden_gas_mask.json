@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "minecraft:golden_helmet",
+  "addition": "dire:gas_mask",
+  "result": {
+    "id": "dire:golden_gas_mask"
+  }
+}

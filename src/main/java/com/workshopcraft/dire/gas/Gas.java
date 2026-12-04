@@ -1,6 +1,7 @@
 package com.workshopcraft.dire.gas;
 
 import com.workshopcraft.dire.DireConfig;
+import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.registry.DireContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -312,16 +313,10 @@ public final class Gas {
         *///?}
         if (entity instanceof Player p && (p.isCreative() || p.isSpectator())) return;
         ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
-        if (head.is(DireContent.GAS_MASK)) {
-            //? if >=1.20.5 {
-            if (DireConfig.gasMaskWearPerSecond > 0) head.hurtAndBreak(DireConfig.gasMaskWearPerSecond, entity, EquipmentSlot.HEAD);
-            //?} else {
-            /*if (DireConfig.gasMaskWearPerSecond > 0) head.hurtAndBreak(DireConfig.gasMaskWearPerSecond, entity, e -> e.broadcastBreakEvent(EquipmentSlot.HEAD));
-            *///?}
-            return;
-        }
-        float amount = (float) (Math.ceil(lvl * 0.75) * DireConfig.damageScale);
-        if (amount <= 0) return;
+        double cut = DireArmor.gasCut(head);
+        if (DireArmor.isMask(head)) DireArmor.wearMask(entity, head);
+        float amount = (float) (Math.ceil(lvl * 0.75) * DireConfig.damageScale * (1.0 - cut));
+        if (amount <= 0.01F) return;
         //? if >=1.21.2 {
         DamageSource source = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DireContent.GAS_DAMAGE));
         entity.hurtServer(level, source, amount);

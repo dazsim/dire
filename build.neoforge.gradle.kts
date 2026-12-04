@@ -17,15 +17,15 @@ val requiredJava = when {
     else -> JavaVersion.VERSION_21
 }
 
-// json whose format changed between versions; 26.2 reads the 26.1 files
-val era = when {
-    sc.current.parsed >= "26.3" -> "26.3"
-    sc.current.parsed >= "26.1" -> "26.1"
-    sc.current.parsed >= "1.21" -> "1.21.1"
-    else -> "1.20.1"
+// json whose format changed between versions; 26.2 reads the 26.1 files, 26.3 reads 26.1 with its own files on top
+val eras = when {
+    sc.current.parsed >= "26.3" -> listOf("26.3", "26.1")
+    sc.current.parsed >= "26.1" -> listOf("26.1")
+    sc.current.parsed >= "1.21" -> listOf("1.21.1")
+    else -> listOf("1.20.1")
 }
 val modern = sc.current.parsed >= "26.1"
-sourceSets.main { resources.srcDir(rootProject.file("src/eras/$era")) }
+sourceSets.main { eras.forEach { resources.srcDir(rootProject.file("src/eras/$it")) } }
 fun packProp(key: String) = runCatching { sc.properties.get<String>(key) }.getOrDefault("")
 
 neoForge {
@@ -93,16 +93,21 @@ tasks {
         )
         inputs.properties(props)
         filesMatching(listOf("META-INF/neoforge.mods.toml", "pack.mcmeta")) { expand(props) }
-        exclude("fabric.mod.json", "META-INF/mods.toml")
+        exclude("fabric.mod.json", "META-INF/mods.toml", "dire.forge.mixins.json")
         if (!modern) loaderModelData("neoforge_data")
-        if (!modern) legacyArmorTexture(rootProject.file("src/main/resources/assets/$modId/textures/entity/equipment/humanoid/gas_mask.png"), "assets/$modId/textures/models/armor/gas_mask_layer_1.png")
+        if (sc.current.parsed < "1.21.2") legacyArmorTextures(rootProject.file("src/main/resources"), modId, false)
     }
 
     named("createMinecraftArtifacts") {
         dependsOn("stonecutterGenerate")
     }
 
+    withType<ProcessResources> {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+
     withType<Jar> {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
         val name = sc.properties.get<String>("mod.name")
         inputs.property("mod_name", name)
         from(rootProject.file("LICENSE")) { rename { "${it}_$name" } }

@@ -2,6 +2,7 @@ package com.workshopcraft.dire.fabric;
 
 //? if fabric {
 import com.workshopcraft.dire.Dire;
+import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
 import com.workshopcraft.dire.registry.DireContent;
 import net.fabricmc.api.ModInitializer;
@@ -24,20 +25,20 @@ public class DireFabric implements ModInitializer {
     public void onInitialize() {
         Dire.init(FabricLoader.getInstance().getConfigDir());
         DireContent.registerAllDirect();
-        //? if >=26.1 {
-        CreativeModeTabEvents.modifyOutputEvent(DireContent.COMBAT_TAB).register(e -> e.accept(DireContent.GAS_MASK));
-        CreativeModeTabEvents.modifyOutputEvent(DireContent.INGREDIENTS_TAB).register(e -> e.accept(DireContent.BOTTLE_OF_GAS));
-        //?} else {
-        /*ItemGroupEvents.modifyEntriesEvent(DireContent.COMBAT_TAB).register(e -> e.accept(DireContent.GAS_MASK));
-        ItemGroupEvents.modifyEntriesEvent(DireContent.INGREDIENTS_TAB).register(e -> e.accept(DireContent.BOTTLE_OF_GAS));
-        *///?}
+        for (var tab : DireContent.TABS) {
+            //? if >=26.1 {
+            CreativeModeTabEvents.modifyOutputEvent(tab).register(e -> DireContent.tabItems(tab).forEach(e::accept));
+            //?} else {
+            /*ItemGroupEvents.modifyEntriesEvent(tab).register(e -> DireContent.tabItems(tab).forEach(e::accept));
+            *///?}
+        }
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> GasEvents.onDeath(entity));
         //? if >=1.21.2 {
         UseItemCallback.EVENT.register((player, level, hand) ->
-                GasEvents.fillBottle(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+                DireArmor.useInHand(player, hand) || GasEvents.fillBottle(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         //?} else {
         /*UseItemCallback.EVENT.register((player, level, hand) ->
-                GasEvents.fillBottle(player, level, hand) ? InteractionResultHolder.success(player.getItemInHand(hand)) : InteractionResultHolder.pass(player.getItemInHand(hand)));
+                DireArmor.useInHand(player, hand) || GasEvents.fillBottle(player, level, hand) ? InteractionResultHolder.success(player.getItemInHand(hand)) : InteractionResultHolder.pass(player.getItemInHand(hand)));
         *///?}
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 GasEvents.lightGas(player, level, hand, hit) || GasEvents.fillBottle(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);

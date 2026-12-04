@@ -33,6 +33,11 @@ legacyForge {
     }
 }
 
+mixin {
+    add(sourceSets.main.get(), "dire.refmap.json")
+    config("dire.forge.mixins.json")
+}
+
 repositories {
     exclusiveContent {
         forRepository { maven { url = uri(Core.MAVEN) } }
@@ -41,6 +46,7 @@ repositories {
 }
 
 dependencies {
+    annotationProcessor("org.spongepowered:mixin:0.8.5:processor")
     compileOnly("org.jspecify:jspecify:1.0.0")
     jarJar(modImplementation(Core.artifact("forge", sc.current.version)) {
         version {
@@ -71,8 +77,8 @@ tasks {
         )
         inputs.properties(props)
         filesMatching(listOf("META-INF/mods.toml", "pack.mcmeta")) { expand(props) }
-        exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")
-        legacyArmorTexture(rootProject.file("src/main/resources/assets/$modId/textures/entity/equipment/humanoid/gas_mask.png"), "assets/minecraft/textures/models/armor/dire_gas_mask_layer_1.png")
+        exclude("fabric.mod.json", "META-INF/neoforge.mods.toml", "dire.mixins.json")
+        legacyArmorTextures(rootProject.file("src/main/resources"), modId, true)
         legacyFolders()
         loaderModelData("forge_data")
     }
@@ -96,6 +102,7 @@ tasks {
             "Implementation-Version" to modVersion,
             "Implementation-Vendor" to sc.properties.get<String>("mod.author"),
             "Built-On-Minecraft" to sc.current.version,
+            "MixinConfigs" to "dire.forge.mixins.json",
         )
     }
 }

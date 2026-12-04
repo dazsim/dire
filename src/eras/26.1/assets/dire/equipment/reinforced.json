@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dire:reinforced"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dire:reinforced"
+      }
+    ]
+  }
+}
