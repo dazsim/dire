@@ -7,6 +7,10 @@ import com.workshopcraft.dire.armor.MaskItem;
 import com.workshopcraft.dire.armor.MaskTier;
 import com.workshopcraft.dire.armor.ReinforceRecipe;
 import com.workshopcraft.dire.gas.GasBlock;
+import com.workshopcraft.dire.lamp.SafetyLampBlock;
+import com.workshopcraft.dire.lamp.UraniumLampBlock;
+import com.workshopcraft.dire.tonic.TonicCauldronBlock;
+import com.workshopcraft.dire.tonic.TonicItem;
 import com.workshopcraft.dire.meteor.MeteorEntity;
 import com.workshopcraft.dire.meteor.VentBlock;
 import net.minecraft.core.Registry;
@@ -68,6 +72,11 @@ public final class DireContent {
     public static final TagKey<EntityType<?>> RAMMING_MOBS = TagKey.create(Registries.ENTITY_TYPE, Dire.id("ramming_mobs"));
     public static final TagKey<Item> HELD_IGNITES_GAS = TagKey.create(Registries.ITEM, Dire.id("held_ignites_gas"));
     public static final TagKey<Item> REPAIRS_GAS_MASK = TagKey.create(Registries.ITEM, Dire.id("repairs_gas_mask"));
+    public static final TagKey<Item> RADIOACTIVE = TagKey.create(Registries.ITEM, Dire.id("radioactive"));
+    public static final TagKey<Item> HIGHLY_RADIOACTIVE = TagKey.create(Registries.ITEM, Dire.id("highly_radioactive"));
+    public static final TagKey<Item> TONIC_SALT = TagKey.create(Registries.ITEM, Dire.id("tonic_salt"));
+    public static final TagKey<Item> TONIC_MINERAL = TagKey.create(Registries.ITEM, Dire.id("tonic_mineral"));
+    public static final TagKey<EntityType<?>> IGNORES_URANIUM_LAMP = TagKey.create(Registries.ENTITY_TYPE, Dire.id("ignores_uranium_lamp"));
     public static final TagKey<DamageType> REINFORCEMENT_RESISTS = TagKey.create(Registries.DAMAGE_TYPE, Dire.id("reinforcement_resists"));
     public static final ResourceKey<DamageType> GAS_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Dire.id("gas"));
     public static final ResourceKey<DamageType> METEOR_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Dire.id("meteor"));
@@ -181,6 +190,8 @@ public final class DireContent {
     public static final ResourceKey<CreativeModeTab> INGREDIENTS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("ingredients"));
     public static final ResourceKey<CreativeModeTab> NATURAL_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("natural_blocks"));
     public static final ResourceKey<CreativeModeTab> BUILDING_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("building_blocks"));
+    public static final ResourceKey<CreativeModeTab> FUNCTIONAL_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("functional_blocks"));
+    public static final ResourceKey<CreativeModeTab> FOOD_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Dire.mc("food_and_drinks"));
 
     public static GasBlock GAS;
     public static Block METEORIC_IRON_ORE;
@@ -188,6 +199,12 @@ public final class DireContent {
     public static Block METEORIC_URANIUM_ORE;
     public static Block METEOR_VENT;
     public static Block METEOR_CORE;
+    public static Block SAFETY_LAMP;
+    public static Block URANIUM_LAMP;
+    public static Block TONIC_CAULDRON;
+    public static Item SAFETY_LAMP_ITEM;
+    public static Item URANIUM_LAMP_ITEM;
+    public static Item BICARB_TONIC;
     public static Item BOTTLE_OF_GAS;
     public static Item GAS_MASK;
     public static Item RAW_METEORIC_IRON;
@@ -246,6 +263,22 @@ public final class DireContent {
         // only used to draw the flying meteor
         METEOR_CORE = new Block(block("meteor_core").mapColor(MapColor.COLOR_ORANGE).noLootTable().strength(-1.0F, 3600000.0F).lightLevel(st -> 15));
         r.accept(Dire.id("meteor_core"), METEOR_CORE);
+        // lantern-like; neither is in dire:ignites_gas, so they never light gas
+        SAFETY_LAMP = new SafetyLampBlock(lamp("safety_lamp").lightLevel(st -> 15));
+        r.accept(Dire.id("safety_lamp"), SAFETY_LAMP);
+        URANIUM_LAMP = new UraniumLampBlock(lamp("uranium_lamp").lightLevel(st -> 13));
+        r.accept(Dire.id("uranium_lamp"), URANIUM_LAMP);
+        TONIC_CAULDRON = new TonicCauldronBlock(block("tonic_cauldron").mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(2.0F).noOcclusion());
+        r.accept(Dire.id("tonic_cauldron"), TONIC_CAULDRON);
+    }
+
+    private static BlockBehaviour.Properties lamp(String name) {
+        return block(name).mapColor(MapColor.METAL).requiresCorrectToolForDrops().strength(3.5F).sound(SoundType.LANTERN).noOcclusion()
+                //? if >=26.3 {
+                /*.pushReaction(PushReaction.POPPED);
+                *///?} else {
+                .pushReaction(PushReaction.DESTROY);
+                //?}
     }
 
     public static void registerEntityTypes(BiConsumer<Identifier, EntityType<?>> r) {
@@ -318,6 +351,18 @@ public final class DireContent {
         r.accept(Dire.id("meteoric_uranium_ore"), METEORIC_URANIUM_ORE_ITEM);
         METEOR_VENT_ITEM = blockItem("meteor_vent", METEOR_VENT);
         r.accept(Dire.id("meteor_vent"), METEOR_VENT_ITEM);
+        SAFETY_LAMP_ITEM = blockItem("safety_lamp", SAFETY_LAMP);
+        r.accept(Dire.id("safety_lamp"), SAFETY_LAMP_ITEM);
+        URANIUM_LAMP_ITEM = blockItem("uranium_lamp", URANIUM_LAMP);
+        r.accept(Dire.id("uranium_lamp"), URANIUM_LAMP_ITEM);
+        //? if >=1.21.2 {
+        BICARB_TONIC = new TonicItem(item("bicarb_tonic").stacksTo(16)
+                .component(net.minecraft.core.component.DataComponents.CONSUMABLE, net.minecraft.world.item.component.Consumables.defaultDrink().build())
+                .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE));
+        //?} else {
+        /*BICARB_TONIC = new TonicItem(item("bicarb_tonic").stacksTo(16));
+        *///?}
+        r.accept(Dire.id("bicarb_tonic"), BICARB_TONIC);
     }
 
     public static void registerParticles(BiConsumer<Identifier, ParticleType<?>> r) {
@@ -355,11 +400,16 @@ public final class DireContent {
             out.add(METEOR_VENT_ITEM);
         } else if (tab == BUILDING_TAB) {
             out.add(METEORIC_IRON_BLOCK_ITEM);
+        } else if (tab == FUNCTIONAL_TAB) {
+            out.add(SAFETY_LAMP_ITEM);
+            out.add(URANIUM_LAMP_ITEM);
+        } else if (tab == FOOD_TAB) {
+            out.add(BICARB_TONIC);
         }
         return out;
     }
 
-    public static final List<ResourceKey<CreativeModeTab>> TABS = List.of(COMBAT_TAB, INGREDIENTS_TAB, NATURAL_TAB, BUILDING_TAB);
+    public static final List<ResourceKey<CreativeModeTab>> TABS = List.of(COMBAT_TAB, INGREDIENTS_TAB, NATURAL_TAB, BUILDING_TAB, FUNCTIONAL_TAB, FOOD_TAB);
 
     public static <T> BiConsumer<Identifier, T> direct(Registry<? super T> registry) {
         return (id, value) -> Registry.register(registry, id, value);

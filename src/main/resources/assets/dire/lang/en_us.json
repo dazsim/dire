@@ -28,5 +28,9 @@
   "block.dire.meteoric_uranium_ore": "Meteoric Iron Ore",
   "block.dire.meteor_vent": "Meteor Vent",
   "block.dire.meteor_core": "Meteor",
-  "entity.dire.meteor": "Meteor"
+  "entity.dire.meteor": "Meteor",
+  "block.dire.safety_lamp": "Safety Lamp",
+  "block.dire.uranium_lamp": "Uranium Lamp",
+  "block.dire.tonic_cauldron": "Bicarb Tonic Cauldron",
+  "item.dire.bicarb_tonic": "Bicarb Tonic"
 }

@@ -7,8 +7,8 @@ import com.workshopcraft.dire.gas.GasEvents;
 import com.workshopcraft.dire.meteor.MeteorCommand;
 import com.workshopcraft.dire.meteor.MeteorPlatform;
 import com.workshopcraft.dire.meteor.MeteorWork;
-import com.workshopcraft.dire.meteor.Meteors;
 import com.workshopcraft.dire.registry.DireContent;
+import com.workshopcraft.dire.tonic.Tonic;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.FakePlayer;
@@ -50,11 +50,11 @@ public class DireFabric implements ModInitializer {
                 DireArmor.useInHand(player, hand) || GasEvents.fillBottle(player, level, hand) ? InteractionResultHolder.success(player.getItemInHand(hand)) : InteractionResultHolder.pass(player.getItemInHand(hand)));
         *///?}
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
-                GasEvents.lightGas(player, level, hand, hit) || GasEvents.fillBottle(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+                Tonic.useOnBlock(player, level, hand, hit) || GasEvents.lightGas(player, level, hand, hit) || GasEvents.fillBottle(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         MeteorPlatform.fakePlayer = FakePlayer::get;
         MeteorPlatform.breakCheck = (level, pos, state, player) ->
                 PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos));
-        ServerTickEvents.END_SERVER_TICK.register(Meteors::tick);
+        ServerTickEvents.END_SERVER_TICK.register(Dire::serverTick);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> MeteorWork.clear());
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> MeteorCommand.register(dispatcher));
     }

@@ -3,7 +3,12 @@ package com.workshopcraft.dire;
 import com.workshopcraft.workshopcore.radiation.Radiation;
 import com.workshopcraft.workshopcore.radiation.RadiationProfile;
 import com.workshopcraft.workshopcore.radiation.RadiationProfiles;
+import com.workshopcraft.dire.registry.DireContent;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -34,6 +39,27 @@ public final class DireRadiation {
                 .damageAmountPerLevel(DAMAGE_PER_LEVEL)
                 .minHealth(MIN_HEALTH)
                 .build());
+    }
+
+    // players carrying uranium; inventories are only looked at every few seconds
+    public static void tickCarried(MinecraftServer server) {
+        if (!DireConfig.carryRadiation || server.getTickCount() % DireConfig.carryRadiationCheckTicks != 0) return;
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            if (!p.isAlive() || p.isCreative() || p.isSpectator()) continue;
+            int level = carriedLevel(p.getInventory());
+            if (level > 0) expose(p, DireConfig.carryRadiationSeconds * 20, level);
+        }
+    }
+
+    private static int carriedLevel(Inventory inv) {
+        int level = 0;
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack s = inv.getItem(i);
+            if (s.isEmpty()) continue;
+            if (s.is(DireContent.HIGHLY_RADIOACTIVE)) return Math.max(1, DireConfig.carryBlockRadiationLevel);
+            if (s.is(DireContent.RADIOACTIVE)) level = Math.max(1, DireConfig.carryRadiationLevel);
+        }
+        return level;
     }
 
     /** Gives the entity radiation with the Dire profile. Level 1 is amplifier 0. Server side only. */

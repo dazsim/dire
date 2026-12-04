@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "gas=0,hanging=false": {
+      "model": "dire:block/safety_lamp"
+    },
+    "gas=0,hanging=true": {
+      "model": "dire:block/safety_lamp_hanging"
+    },
+    "gas=1,hanging=false": {
+      "model": "dire:block/safety_lamp_green_1"
+    },
+    "gas=1,hanging=true": {
+      "model": "dire:block/safety_lamp_green_1_hanging"
+    },
+    "gas=2,hanging=false": {
+      "model": "dire:block/safety_lamp_green_2"
+    },
+    "gas=2,hanging=true": {
+      "model": "dire:block/safety_lamp_green_2_hanging"
+    },
+    "gas=3,hanging=false": {
+      "model": "dire:block/safety_lamp_green_3"
+    },
+    "gas=3,hanging=true": {
+      "model": "dire:block/safety_lamp_green_3_hanging"
+    }
+  }
+}

@@ -3,6 +3,9 @@
     "dire:meteoric_iron_ore",
     "dire:meteoric_iron_block",
     "dire:meteoric_uranium_ore",
-    "dire:meteor_vent"
+    "dire:meteor_vent",
+    "dire:safety_lamp",
+    "dire:uranium_lamp",
+    "dire:tonic_cauldron"
   ]
 }

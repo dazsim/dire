@@ -1,6 +1,8 @@
 package com.workshopcraft.dire;
 
+import com.workshopcraft.dire.meteor.Meteors;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +29,11 @@ public final class Dire {
         //?} else {
         /*return new Identifier(path);
         *///?}
+    }
+
+    public static void serverTick(MinecraftServer server) {
+        Meteors.tick(server);
+        DireRadiation.tickCarried(server);
     }
 
     public static void init(Path configDir) {

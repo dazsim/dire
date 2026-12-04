@@ -3,6 +3,9 @@ package com.workshopcraft.dire.forge;
 //? if forge {
 /*import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.client.GasWispParticle;
+import com.workshopcraft.dire.client.LampClient;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import com.workshopcraft.dire.client.MeteorRenderer;
 import com.workshopcraft.dire.client.MeteorShake;
 import com.workshopcraft.dire.meteor.MeteorEntity;
@@ -25,8 +28,12 @@ public final class DireForgeClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(MeteorEntity.TYPE, MeteorRenderer::new));
         MeteorEntity.landedHook = MeteorShake::start;
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END) MeteorShake.tick();
+            if (e.phase != TickEvent.Phase.END) return;
+            MeteorShake.tick();
+            LampClient.tick();
         });
+        modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
+                ItemProperties.register(DireContent.SAFETY_LAMP_ITEM, LampClient.GAS_NEARBY, LampClient.PROPERTY)));
         MinecraftForge.EVENT_BUS.addListener((ItemTooltipEvent e) -> DireArmor.appendTooltip(e.getItemStack(), e.getToolTip()));
     }
 }

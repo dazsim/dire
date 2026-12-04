@@ -67,6 +67,19 @@ public final class DireConfig {
     public static int meteorVentRadiationSeconds = 8;
     public static int meteorVentRadiationLevel = 1;
     public static boolean meteorScreenShake = true;
+    public static boolean carryRadiation = true;
+    public static int carryRadiationCheckTicks = 40;
+    public static int carryRadiationSeconds = 6;
+    public static int carryRadiationLevel = 1;
+    public static int carryBlockRadiationLevel = 2;
+    public static int tonicNauseaSeconds = 3;
+    public static int uraniumLampRadius = 20;
+    public static int uraniumLampTickInterval = 10;
+    public static boolean uraniumLampBlocksSpawns = true;
+    public static boolean uraniumLampRadiation = true;
+    public static int uraniumLampRadiationRadius = 4;
+    public static int uraniumLampRadiationLevel = 1;
+    public static int uraniumLampRadiationSeconds = 6;
 
     private record Entry(String key, String comment) {}
 
@@ -130,6 +143,19 @@ public final class DireConfig {
         e("meteorVentRadiationSeconds", "Seconds of radiation each vent puff gives.");
         e("meteorVentRadiationLevel", "Radiation level a vent gives.");
         e("meteorScreenShake", "The screen shakes when a medium or large meteor lands nearby. Client setting.");
+        e("carryRadiation", "Players carrying raw uranium or uranium ore (item tag dire:radioactive) or a uranium block (dire:highly_radioactive) anywhere in their inventory get radiation.");
+        e("carryRadiationCheckTicks", "Ticks between inventory checks for radioactive items.");
+        e("carryRadiationSeconds", "Seconds of radiation each check gives, so it wears off this long after the items are put away.");
+        e("carryRadiationLevel", "Radiation level from carrying items in dire:radioactive.");
+        e("carryBlockRadiationLevel", "Radiation level from carrying items in dire:highly_radioactive.");
+        e("tonicNauseaSeconds", "Seconds of nausea after drinking bicarb tonic. 0 for none.");
+        e("uraniumLampRadius", "Hostile mobs are pushed out to this many blocks from a uranium lamp.");
+        e("uraniumLampTickInterval", "Ticks between uranium lamp checks for mobs and players.");
+        e("uraniumLampBlocksSpawns", "Hostile mobs do not spawn naturally within reach of a uranium lamp.");
+        e("uraniumLampRadiation", "Uranium lamps give radiation to players close by.");
+        e("uraniumLampRadiationRadius", "Players this close to a uranium lamp get radiation.");
+        e("uraniumLampRadiationLevel", "Radiation level a uranium lamp gives.");
+        e("uraniumLampRadiationSeconds", "Seconds of radiation each uranium lamp check gives.");
     }
 
     private static void e(String key, String comment) {
@@ -161,6 +187,8 @@ public final class DireConfig {
         if (meteorShowerIntervalDays < 11) meteorShowerIntervalDays = 11;
         if (meteorStrikeRadiusMax < meteorStrikeRadiusMin) meteorStrikeRadiusMax = meteorStrikeRadiusMin;
         if (meteorVentIntervalTicks < 5) meteorVentIntervalTicks = 5;
+        if (carryRadiationCheckTicks < 5) carryRadiationCheckTicks = 5;
+        if (uraniumLampTickInterval < 2) uraniumLampTickInterval = 2;
         if (meteorApproachBlocks < 32) meteorApproachBlocks = 32;
         meteorBlockDamage = meteorBlockDamage.toLowerCase(java.util.Locale.ROOT);
         save(file);

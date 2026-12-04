@@ -52,9 +52,16 @@ N F N
 
 L = leather, N = iron nugget, F = charcoal or dried kelp.
 
+## Radiation, tonic and lamps
+
+- Carrying raw uranium or uranium ore (item tag `dire:radioactive`) anywhere in your inventory gives radiation I, a uranium block (`dire:highly_radioactive`) gives II. It wears off a few seconds after you put them away. Ingots, nuggets and the uranium filter are safe. Meteor vents give I to anyone close.
+- Bicarb tonic cures radiation, milk does not. Throw Core salt and a calcite block into a full water cauldron, then fill 3 bottles from it.
+- Safety lamp: copper ingot, iron nugget, copper ingot / iron bars, torch, iron bars / 3 copper ingots. Stands or hangs like a lantern and never lights gas. Its flame turns green and flickers near gas, faster and brighter the denser the gas, placed or held. Held, it only changes its look: vanilla has no moving block light.
+- Uranium lamp: the same with a uranium nugget in place of the torch. Never goes out, never lights gas, pushes hostile mobs out to 20 blocks and stops them spawning there. Bosses and the Warden ignore it (`dire:ignores_uranium_lamp`). Players within 4 blocks get radiation I.
+
 ## Config
 
-`config/dire.properties` is written on first start, with a comment for every setting. It covers the gas amounts, damage, update rates, range and caps (per chunk, per tick, blasts per tick), decay, explosions, block breaking, torch ignition (`torchesIgnite`, `placedTorchesIgnite`, `heldTorchIgnites`), gas mask wear, mask and filter protection and filter life, the reinforcement durability bonus and impact cut, and meteors (block damage `all`, `leaves_logs` or `off`, protection checks, blocks per tick, shield radius, hit damage, shower timing and odds, strike distance, sleep catch-up, ore mix, vent gas and radiation, screen shake).
+`config/dire.properties` is written on first start, with a comment for every setting. It covers the gas amounts, damage, update rates, range and caps (per chunk, per tick, blasts per tick), decay, explosions, block breaking, torch ignition (`torchesIgnite`, `placedTorchesIgnite`, `heldTorchIgnites`), gas mask wear, mask and filter protection and filter life, the reinforcement durability bonus and impact cut, and meteors (block damage `all`, `leaves_logs` or `off`, protection checks, blocks per tick, shield radius, hit damage, shower timing and odds, strike distance, sleep catch-up, ore mix, vent gas and radiation, screen shake), carried uranium radiation, tonic nausea and the uranium lamp (reach, check rate, spawn blocking, radiation).
 
 The block tag `dire:ignites_gas` lists the flames that set gas off, the item tag `dire:held_ignites_gas` lists the items that set it off when held, and the entity tags `dire:releases_small_gas` and `dire:releases_large_gas` list the mobs that leave gas behind. The entity tag `dire:ramming_mobs` (goats and ravagers) and the damage type tag `dire:reinforcement_resists` (`dire:meteor`) pick the damage that reinforcement cuts; the item tag `dire:reinforceable` picks what can be reinforced.
 

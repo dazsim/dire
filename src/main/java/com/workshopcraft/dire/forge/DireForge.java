@@ -7,8 +7,8 @@ import com.workshopcraft.dire.gas.GasEvents;
 import com.workshopcraft.dire.meteor.MeteorCommand;
 import com.workshopcraft.dire.meteor.MeteorPlatform;
 import com.workshopcraft.dire.meteor.MeteorWork;
-import com.workshopcraft.dire.meteor.Meteors;
 import com.workshopcraft.dire.registry.DireContent;
+import com.workshopcraft.dire.tonic.Tonic;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.api.distmarker.Dist;
@@ -40,7 +40,7 @@ public class DireForge {
         MinecraftForge.EVENT_BUS.addListener(DireForge::onUseItem);
         MinecraftForge.EVENT_BUS.addListener(DireForge::onUseBlock);
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END && ServerLifecycleHooks.getCurrentServer() != null) Meteors.tick(ServerLifecycleHooks.getCurrentServer());
+            if (e.phase == TickEvent.Phase.END && ServerLifecycleHooks.getCurrentServer() != null) Dire.serverTick(ServerLifecycleHooks.getCurrentServer());
         });
         MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> MeteorWork.clear());
         MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MeteorCommand.register(e.getDispatcher()));
@@ -73,7 +73,8 @@ public class DireForge {
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock e) {
-        if (GasEvents.lightGas(e.getEntity(), e.getLevel(), e.getHand(), e.getHitVec())
+        if (Tonic.useOnBlock(e.getEntity(), e.getLevel(), e.getHand(), e.getHitVec())
+                || GasEvents.lightGas(e.getEntity(), e.getLevel(), e.getHand(), e.getHitVec())
                 || GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
             e.setCanceled(true);
             e.setCancellationResult(InteractionResult.SUCCESS);

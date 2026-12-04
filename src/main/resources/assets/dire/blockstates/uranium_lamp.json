@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "dire:block/uranium_lamp"
+    },
+    "hanging=true": {
+      "model": "dire:block/uranium_lamp_hanging"
+    }
+  }
+}

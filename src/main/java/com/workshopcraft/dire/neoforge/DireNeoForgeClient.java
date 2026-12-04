@@ -4,6 +4,7 @@ package com.workshopcraft.dire.neoforge;
 /*import com.workshopcraft.dire.Dire;
 import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.client.GasWispParticle;
+import com.workshopcraft.dire.client.LampClient;
 import com.workshopcraft.dire.client.MeteorRenderer;
 import com.workshopcraft.dire.client.MeteorShake;
 import com.workshopcraft.dire.meteor.MeteorEntity;
@@ -16,6 +17,12 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+//? if >=26.1 {
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+//?} else {
+/^import net.minecraft.client.renderer.item.ItemProperties;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+^///?}
 
 @Mod(value = Dire.MOD_ID, dist = Dist.CLIENT)
 public class DireNeoForgeClient {
@@ -26,7 +33,16 @@ public class DireNeoForgeClient {
         });
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(MeteorEntity.TYPE, MeteorRenderer::new));
         MeteorEntity.landedHook = MeteorShake::start;
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> MeteorShake.tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            MeteorShake.tick();
+            LampClient.tick();
+        });
+        //? if >=26.1 {
+        modBus.addListener((RegisterRangeSelectItemModelPropertyEvent e) -> e.register(LampClient.GAS_NEARBY, LampClient.GasNearby.CODEC));
+        //?} else {
+        /^modBus.addListener((FMLClientSetupEvent e) -> e.enqueueWork(() ->
+                ItemProperties.register(DireContent.SAFETY_LAMP_ITEM, LampClient.GAS_NEARBY, LampClient.PROPERTY)));
+        ^///?}
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent e) -> DireArmor.appendTooltip(e.getItemStack(), e.getToolTip()));
     }
 }

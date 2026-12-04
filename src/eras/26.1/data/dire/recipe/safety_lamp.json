@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CNC",
+    "BTB",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "N": "minecraft:iron_nugget",
+    "B": "minecraft:iron_bars",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "dire:safety_lamp"
+  }
+}
