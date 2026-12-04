@@ -40,6 +40,10 @@ L = leather, N = iron nugget, F = charcoal or dried kelp.
 
 The block tag `dire:ignites_gas` lists the flames that set gas off, the item tag `dire:held_ignites_gas` lists the items that set it off when held, and the entity tags `dire:releases_small_gas` and `dire:releases_large_gas` list the mobs that leave gas behind.
 
+## Workshop Core
+
+Dire bundles Workshop Core (jar-in-jar, 1.0.0-alpha.14 or newer 1.x) and asks it for the uranium and salt features. Radiation uses the profile `dire:harsh`, defined in `DireRadiation` with all values in one place: -2 max health per level, nausea 30% per level (10 s per level, every 8 s), 1 damage per level every 20 s, regeneration down 35% per level, never below half a heart.
+
 ## Building
 
 Stonecutter multi-version build. `./gradlew build` builds every version; `./gradlew :1.21.1-fabric:build` builds one. Jars end up in `versions/<version>-<loader>/build/libs`. Versions and loader dependencies live in `stonecutter.properties.toml`; resource files whose format changed between versions live in `src/eras`.

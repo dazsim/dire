@@ -30,12 +30,21 @@ val armorLayer = if (legacy) "assets/minecraft/textures/models/armor/dire_gas_ma
 sourceSets.main { resources.srcDir(rootProject.file("src/eras/$era")) }
 fun packProp(key: String) = runCatching { sc.properties.get<String>(key) }.getOrDefault("")
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri(Core.MAVEN) } }
+        filter { includeGroup(Core.GROUP) }
+    }
+}
+
 dependencies {
     if (!modern) compileOnly("org.jspecify:jspecify:1.0.0")
     minecraft("com.mojang:minecraft:${sc.current.version}")
     loomx.applyMojangMappings()
     modImplementation("net.fabricmc:fabric-loader:${sc.properties.get<String>("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${sc.properties.get<String>("deps.fabric_api")}")
+    modImplementation("${Core.artifact("fabric", sc.current.version)}:${Core.VERSION}")
+    include("${Core.artifact("fabric", sc.current.version)}:${Core.VERSION}")
 }
 
 loom {

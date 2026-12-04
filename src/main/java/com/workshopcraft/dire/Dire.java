@@ -31,6 +31,7 @@ public final class Dire {
 
     public static void init(Path configDir) {
         DireConfig.load(configDir);
+        DireRadiation.register();
         LOG.info("Dire loaded");
     }
 }

@@ -33,8 +33,21 @@ legacyForge {
     }
 }
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri(Core.MAVEN) } }
+        filter { includeGroup(Core.GROUP) }
+    }
+}
+
 dependencies {
     compileOnly("org.jspecify:jspecify:1.0.0")
+    jarJar(modImplementation(Core.artifact("forge", sc.current.version)) {
+        version {
+            strictly(Core.RANGE)
+            prefer(Core.VERSION)
+        }
+    })
 }
 
 java {

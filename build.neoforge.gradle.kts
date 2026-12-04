@@ -50,8 +50,21 @@ neoForge {
     }
 }
 
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri(Core.MAVEN) } }
+        filter { includeGroup(Core.GROUP) }
+    }
+}
+
 dependencies {
     if (!modern) compileOnly("org.jspecify:jspecify:1.0.0")
+    jarJar(implementation(Core.artifact("neoforge", sc.current.version)) {
+        version {
+            strictly(Core.RANGE)
+            prefer(Core.VERSION)
+        }
+    })
 }
 
 java {

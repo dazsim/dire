@@ -21,7 +21,14 @@
     "depends": {
         "fabricloader": ">=${loader}",
         "fabric-api": "*",
+        "workshopcore": ">=1.0.0-alpha.14 <2.0.0",
         "minecraft": "${minecraft}",
         "java": ">=${java}"
+    },
+    "custom": {
+        "workshopcore:features": [
+            "uranium",
+            "salt"
+        ]
     }
 }
