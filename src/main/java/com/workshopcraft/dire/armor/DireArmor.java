@@ -16,8 +16,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-//? if >=1.21.2 {
+//? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
+//?}
+//? if >=1.21.2 {
 import net.minecraft.world.item.equipment.Equippable;
 //?} else {
 /*import net.minecraft.world.item.ArmorItem;
@@ -94,6 +96,8 @@ public final class DireArmor {
 
     public static void setReinforced(ItemStack stack) {
         //? if >=1.20.5 {
+        int max = stack.getMaxDamage();
+        if (max > 0) stack.set(DataComponents.MAX_DAMAGE, reinforcedMaxDamage(max));
         stack.set(DireContent.REINFORCED_COMPONENT, Unit.INSTANCE);
         //?} else {
         /*stack.getOrCreateTag().putBoolean("DireReinforced", true);
