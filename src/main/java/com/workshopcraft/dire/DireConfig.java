@@ -80,6 +80,26 @@ public final class DireConfig {
     public static int uraniumLampRadiationRadius = 4;
     public static int uraniumLampRadiationLevel = 1;
     public static int uraniumLampRadiationSeconds = 6;
+    public static boolean corpses = true;
+    public static boolean mobCorpses = true;
+    public static boolean corpsesFromUnattendedKills = true;
+    public static int corpseDespawnSeconds = 600;
+    public static boolean corpseDespawnDropsLoot = true;
+    public static int corpseCapRadius = 16;
+    public static int corpseCapCount = 16;
+    public static int corpseHarvestHits = 3;
+    public static double corpseGasOnDeath = 0.25;
+    public static int corpseGasPulseTicks = 100;
+    public static int corpseGasPerPulse = 2;
+    public static boolean playerCorpses = true;
+    public static String playerCorpseLooting = "owner";
+    public static boolean playerCorpseOpsCanLoot = true;
+    public static int playerCorpseDespawnMinutes = 0;
+    public static String playerCorpseDespawnItems = "drop";
+    public static String playerCorpseVoid = "last_ground";
+    public static boolean playerCorpseGas = true;
+    public static int playerCorpseGasAmount = 12;
+    public static String playerCorpsesOffWithMods = "";
 
     private record Entry(String key, String comment) {}
 
@@ -156,6 +176,26 @@ public final class DireConfig {
         e("uraniumLampRadiationRadius", "Players this close to a uranium lamp get radiation.");
         e("uraniumLampRadiationLevel", "Radiation level a uranium lamp gives.");
         e("uraniumLampRadiationSeconds", "Seconds of radiation each uranium lamp check gives.");
+        e("corpses", "Master switch for all corpses, mob and player. When false mobs drop loot and release gas the old way.");
+        e("mobCorpses", "Mobs in the entity tag dire:leaves_corpse (zombies, creepers, spiders, skeletons) leave a corpse that holds their loot.");
+        e("corpsesFromUnattendedKills", "Mobs killed without a player (farms, lava, other mobs) leave corpses too.");
+        e("corpseDespawnSeconds", "Seconds a mob corpse lasts before it rots away.");
+        e("corpseDespawnDropsLoot", "A mob corpse that rots away unharvested drops the mob's normal loot.");
+        e("corpseCapRadius", "Radius for the mob corpse cap.");
+        e("corpseCapCount", "Most mob corpses within corpseCapRadius. Past this the oldest rots away at once (dropping its loot). 0 for no cap.");
+        e("corpseHarvestHits", "Hits it takes to break a mob corpse down and get its loot.");
+        e("corpseGasOnDeath", "Share of a zombie's or creeper's gas released the moment it dies. The rest seeps out of the corpse until it is hit.");
+        e("corpseGasPulseTicks", "Ticks between gas puffs from a rotting corpse.");
+        e("corpseGasPerPulse", "Gas strength in each puff from a rotting corpse.");
+        e("playerCorpses", "Players who die leave a corpse holding their dropped inventory. Right-click it to take the items back.");
+        e("playerCorpseLooting", "Who can take items from a player corpse: owner, team or anyone.");
+        e("playerCorpseOpsCanLoot", "Operators can take items from any player corpse.");
+        e("playerCorpseDespawnMinutes", "Minutes (of loaded time) before a player corpse goes away. 0 for never.");
+        e("playerCorpseDespawnItems", "What happens to the items when a player corpse goes away: drop (on the ground) or delete.");
+        e("playerCorpseVoid", "Void deaths: last_ground puts the corpse where the player last stood, vanilla drops the items into the void.");
+        e("playerCorpseGas", "Player corpses rot and give off gas.");
+        e("playerCorpseGasAmount", "Total gas strength a player corpse gives off.");
+        e("playerCorpsesOffWithMods", "Comma separated mod ids. If any is installed (a gravestone mod, say), Dire makes no player corpses. Empty by default.");
     }
 
     private static void e(String key, String comment) {

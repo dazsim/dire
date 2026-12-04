@@ -1,0 +1,11 @@
+{
+  "values": [
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:wither_skeleton",
+    {
+      "id": "minecraft:bogged",
+      "required": false
+    }
+  ]
+}

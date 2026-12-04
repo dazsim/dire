@@ -9,7 +9,8 @@
     "ItemStackMixin",
     "LivingEntityMixin",
     "ItemEntityMixin",
-    "NaturalSpawnerMixin"
+    "NaturalSpawnerMixin",
+    "PlayerMixin"
   ],
   "client": [
     "HumanoidArmorLayerMixin"

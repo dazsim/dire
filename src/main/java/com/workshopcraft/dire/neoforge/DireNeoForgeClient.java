@@ -5,7 +5,9 @@ package com.workshopcraft.dire.neoforge;
 import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.client.GasWispParticle;
 import com.workshopcraft.dire.client.LampClient;
+import com.workshopcraft.dire.client.CorpseRenderer;
 import com.workshopcraft.dire.client.MeteorRenderer;
+import com.workshopcraft.dire.corpse.CorpseEntity;
 import com.workshopcraft.dire.client.MeteorShake;
 import com.workshopcraft.dire.meteor.MeteorEntity;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -31,7 +33,10 @@ public class DireNeoForgeClient {
             e.registerSpriteSet(DireContent.GAS_WISP, GasWispParticle.Provider::new);
             e.registerSpriteSet(DireContent.VENT_PLUME, GasWispParticle.Provider::plume);
         });
-        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> e.registerEntityRenderer(MeteorEntity.TYPE, MeteorRenderer::new));
+        modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
+            e.registerEntityRenderer(MeteorEntity.TYPE, MeteorRenderer::new);
+            e.registerEntityRenderer(CorpseEntity.TYPE, CorpseRenderer::new);
+        });
         MeteorEntity.landedHook = MeteorShake::start;
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
             MeteorShake.tick();

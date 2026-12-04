@@ -32,5 +32,9 @@
   "block.dire.safety_lamp": "Safety Lamp",
   "block.dire.uranium_lamp": "Uranium Lamp",
   "block.dire.tonic_cauldron": "Bicarb Tonic Cauldron",
-  "item.dire.bicarb_tonic": "Bicarb Tonic"
+  "item.dire.bicarb_tonic": "Bicarb Tonic",
+  "block.dire.bone_pile": "Bone Pile",
+  "entity.dire.corpse": "Corpse",
+  "message.dire.corpse_not_yours": "This is %s's corpse",
+  "message.dire.corpse_recovered": "Took back %s's things"
 }

@@ -3,7 +3,9 @@ package com.workshopcraft.dire.fabric;
 //? if fabric {
 import com.workshopcraft.dire.client.GasWispParticle;
 import com.workshopcraft.dire.client.LampClient;
+import com.workshopcraft.dire.client.CorpseRenderer;
 import com.workshopcraft.dire.client.MeteorRenderer;
+import com.workshopcraft.dire.corpse.CorpseEntity;
 import com.workshopcraft.dire.client.MeteorShake;
 import com.workshopcraft.dire.meteor.MeteorEntity;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -33,6 +35,7 @@ public class DireFabricClient implements ClientModInitializer {
         /*ItemTooltipCallback.EVENT.register((stack, context, lines) -> DireArmor.appendTooltip(stack, lines));
         *///?}
         EntityRendererRegistry.register(MeteorEntity.TYPE, MeteorRenderer::new);
+        EntityRendererRegistry.register(CorpseEntity.TYPE, CorpseRenderer::new);
         MeteorEntity.landedHook = MeteorShake::start;
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MeteorShake.tick();

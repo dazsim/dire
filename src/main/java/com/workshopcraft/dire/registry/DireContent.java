@@ -11,6 +11,7 @@ import com.workshopcraft.dire.lamp.SafetyLampBlock;
 import com.workshopcraft.dire.lamp.UraniumLampBlock;
 import com.workshopcraft.dire.tonic.TonicCauldronBlock;
 import com.workshopcraft.dire.tonic.TonicItem;
+import com.workshopcraft.dire.corpse.CorpseEntity;
 import com.workshopcraft.dire.meteor.MeteorEntity;
 import com.workshopcraft.dire.meteor.VentBlock;
 import net.minecraft.core.Registry;
@@ -77,6 +78,11 @@ public final class DireContent {
     public static final TagKey<Item> TONIC_SALT = TagKey.create(Registries.ITEM, Dire.id("tonic_salt"));
     public static final TagKey<Item> TONIC_MINERAL = TagKey.create(Registries.ITEM, Dire.id("tonic_mineral"));
     public static final TagKey<EntityType<?>> IGNORES_URANIUM_LAMP = TagKey.create(Registries.ENTITY_TYPE, Dire.id("ignores_uranium_lamp"));
+    public static final TagKey<EntityType<?>> LEAVES_CORPSE = TagKey.create(Registries.ENTITY_TYPE, Dire.id("leaves_corpse"));
+    public static final TagKey<EntityType<?>> CORPSE_FLIPS = TagKey.create(Registries.ENTITY_TYPE, Dire.id("corpse_flips"));
+    public static final TagKey<EntityType<?>> CORPSE_BONE_PILE = TagKey.create(Registries.ENTITY_TYPE, Dire.id("corpse_bone_pile"));
+    public static final TagKey<EntityType<?>> CORPSE_FALLS_SIDEWAYS = TagKey.create(Registries.ENTITY_TYPE, Dire.id("corpse_falls_sideways"));
+    public static final TagKey<Item> CORPSE_CUTTING_TOOLS = TagKey.create(Registries.ITEM, Dire.id("corpse_cutting_tools"));
     public static final TagKey<DamageType> REINFORCEMENT_RESISTS = TagKey.create(Registries.DAMAGE_TYPE, Dire.id("reinforcement_resists"));
     public static final ResourceKey<DamageType> GAS_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Dire.id("gas"));
     public static final ResourceKey<DamageType> METEOR_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Dire.id("meteor"));
@@ -199,6 +205,7 @@ public final class DireContent {
     public static Block METEORIC_URANIUM_ORE;
     public static Block METEOR_VENT;
     public static Block METEOR_CORE;
+    public static Block BONE_PILE;
     public static Block SAFETY_LAMP;
     public static Block URANIUM_LAMP;
     public static Block TONIC_CAULDRON;
@@ -263,6 +270,9 @@ public final class DireContent {
         // only used to draw the flying meteor
         METEOR_CORE = new Block(block("meteor_core").mapColor(MapColor.COLOR_ORANGE).noLootTable().strength(-1.0F, 3600000.0F).lightLevel(st -> 15));
         r.accept(Dire.id("meteor_core"), METEOR_CORE);
+        // only used to draw a collapsed skeleton corpse
+        BONE_PILE = new Block(block("bone_pile").mapColor(MapColor.SAND).noLootTable().strength(-1.0F, 3600000.0F).noOcclusion());
+        r.accept(Dire.id("bone_pile"), BONE_PILE);
         // lantern-like; neither is in dire:ignites_gas, so they never light gas
         SAFETY_LAMP = new SafetyLampBlock(lamp("safety_lamp").lightLevel(st -> 15));
         r.accept(Dire.id("safety_lamp"), SAFETY_LAMP);
@@ -290,6 +300,14 @@ public final class DireContent {
         /*MeteorEntity.TYPE = builder.build(Dire.id("meteor").toString());
         *///?}
         r.accept(Dire.id("meteor"), MeteorEntity.TYPE);
+        var corpse = EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC)
+                .sized(0.8F, 0.5F).clientTrackingRange(8).updateInterval(20).fireImmune().noSummon();
+        //? if >=1.21.2 {
+        CorpseEntity.TYPE = corpse.build(ResourceKey.create(Registries.ENTITY_TYPE, Dire.id("corpse")));
+        //?} else {
+        /*CorpseEntity.TYPE = corpse.build(Dire.id("corpse").toString());
+        *///?}
+        r.accept(Dire.id("corpse"), CorpseEntity.TYPE);
     }
 
     private static Item.Properties item(String name) {

@@ -5,12 +5,14 @@ package com.workshopcraft.dire.neoforge;
 import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
 import com.workshopcraft.dire.meteor.MeteorCommand;
+import com.workshopcraft.dire.corpse.PlayerCorpses;
 import com.workshopcraft.dire.meteor.MeteorPlatform;
 import com.workshopcraft.dire.meteor.MeteorWork;
 import com.workshopcraft.dire.registry.DireContent;
 import com.workshopcraft.dire.tonic.Tonic;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionResult;
+import net.neoforged.fml.ModList;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
@@ -25,7 +27,6 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 //? if <1.21.2 {
@@ -41,13 +42,13 @@ public class DireNeoForge {
         ^///?}
         modBus.addListener(DireNeoForge::onRegister);
         modBus.addListener(DireNeoForge::onTabs);
-        NeoForge.EVENT_BUS.addListener(DireNeoForge::onDeath);
         NeoForge.EVENT_BUS.addListener(DireNeoForge::onUseItem);
         NeoForge.EVENT_BUS.addListener(DireNeoForge::onUseBlock);
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> Dire.serverTick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> MeteorWork.clear());
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MeteorCommand.register(e.getDispatcher()));
         MeteorPlatform.fakePlayer = FakePlayerFactory::getMinecraft;
+        PlayerCorpses.modLoaded = id -> ModList.get().isLoaded(id);
         //? if >=26.1 {
         MeteorPlatform.breakCheck = (level, pos, state, player) -> !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled();
         //?} else {
@@ -71,9 +72,6 @@ public class DireNeoForge {
         DireContent.tabItems(e.getTabKey()).forEach(e::accept);
     }
 
-    private static void onDeath(LivingDeathEvent e) {
-        if (!e.isCanceled()) GasEvents.onDeath(e.getEntity());
-    }
 
     private static void onUseItem(PlayerInteractEvent.RightClickItem e) {
         if (DireArmor.useInHand(e.getEntity(), e.getHand()) || GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {

@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#dire:releases_small_gas",
+    "#dire:releases_large_gas",
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:skeleton",
+    "minecraft:stray",
+    "minecraft:wither_skeleton",
+    {
+      "id": "minecraft:bogged",
+      "required": false
+    }
+  ]
+}
