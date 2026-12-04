@@ -41,6 +41,32 @@ public final class DireConfig {
     public static int uraniumFilterSeconds = 7200;
     public static double reinforcedDurabilityBonus = 0.5;
     public static double reinforcedImpactCutPerPiece = 0.2;
+    public static boolean meteorsEnabled = true;
+    public static String meteorBlockDamage = "all";
+    public static boolean meteorRespectSpawnProtection = true;
+    public static boolean meteorRespectClaims = true;
+    public static int meteorBlocksPerTick = 300;
+    public static int meteoricIronShieldRadius = 4;
+    public static double meteorSmallDamage = 8.0;
+    public static double meteorMediumDamage = 24.0;
+    public static double meteorLargeDamage = 200.0;
+    public static int meteorShowerIntervalDays = 30;
+    public static int meteorShowerJitterDays = 3;
+    public static int meteorFirstShowerDays = 30;
+    public static double meteorSmallShowerChance = 0.75;
+    public static double meteorMediumShowerChance = 0.20;
+    public static double meteorLargeShowerChance = 0.05;
+    public static int meteorStrikeRadiusMin = 8;
+    public static int meteorStrikeRadiusMax = 96;
+    public static int meteorApproachBlocks = 160;
+    public static boolean meteorCatchUpWhileSleeping = true;
+    public static double meteorUraniumOreChance = 0.15;
+    public static int meteorVentIntervalTicks = 40;
+    public static int meteorVentGasAmount = 4;
+    public static int meteorVentRadiationRadius = 6;
+    public static int meteorVentRadiationSeconds = 8;
+    public static int meteorVentRadiationLevel = 1;
+    public static boolean meteorScreenShake = true;
 
     private record Entry(String key, String comment) {}
 
@@ -78,6 +104,32 @@ public final class DireConfig {
         e("uraniumFilterSeconds", "Seconds in gas a uranium filter lasts.");
         e("reinforcedDurabilityBonus", "Extra durability from Meteoric Iron reinforcement, as a share of the normal durability.");
         e("reinforcedImpactCutPerPiece", "Share of meteor, goat ram and ravager damage each reinforced armour piece stops. Four pieces stop four times this, up to 0.9.");
+        e("meteorsEnabled", "Meteor showers happen. The /dire meteor command works either way.");
+        e("meteorBlockDamage", "What meteors may break: all, leaves_logs or off. Small meteors only ever break leaves and logs. Bedrock, obsidian and anything as hard are never broken.");
+        e("meteorRespectSpawnProtection", "Meteors leave blocks inside spawn protection alone.");
+        e("meteorRespectClaims", "Meteors leave blocks alone where a claim or protection mod would stop a player breaking them.");
+        e("meteorBlocksPerTick", "Cap on blocks meteors break or place per server tick, per dimension. The rest wait for later ticks.");
+        e("meteoricIronShieldRadius", "A Block of Meteoric Iron shatters any meteor that comes within this many blocks of it. 0 only protects the block itself.");
+        e("meteorSmallDamage", "Damage of a direct hit from a small meteor. 2 is one heart.");
+        e("meteorMediumDamage", "Damage of a direct hit from a medium meteor.");
+        e("meteorLargeDamage", "Damage of a direct hit from a large meteor.");
+        e("meteorShowerIntervalDays", "Days between meteor showers.");
+        e("meteorShowerJitterDays", "Each gap between showers is moved up to this many days either way.");
+        e("meteorFirstShowerDays", "Days from the first time Dire runs in a world to its first shower.");
+        e("meteorSmallShowerChance", "Weight of a shower of small meteors only.");
+        e("meteorMediumShowerChance", "Weight of a shower that builds up to a medium meteor.");
+        e("meteorLargeShowerChance", "Weight of a full shower that builds up to a large meteor.");
+        e("meteorStrikeRadiusMin", "Shower meteors land at least this many blocks from the player they are aimed near.");
+        e("meteorStrikeRadiusMax", "Shower meteors land at most this many blocks from the player they are aimed near.");
+        e("meteorApproachBlocks", "How far away along its path a meteor appears.");
+        e("meteorCatchUpWhileSleeping", "Strikes skipped by sleeping still land, worked out instantly when the night is skipped.");
+        e("meteorUraniumOreChance", "Share of the ore in a medium or large meteor that is the uranium bearing kind.");
+        e("meteorVentIntervalTicks", "Ticks between puffs of gas from a meteor vent.");
+        e("meteorVentGasAmount", "Gas strength each vent puff releases.");
+        e("meteorVentRadiationRadius", "Players and mobs this close to a vent get radiation.");
+        e("meteorVentRadiationSeconds", "Seconds of radiation each vent puff gives.");
+        e("meteorVentRadiationLevel", "Radiation level a vent gives.");
+        e("meteorScreenShake", "The screen shakes when a medium or large meteor lands nearby. Client setting.");
     }
 
     private static void e(String key, String comment) {
@@ -105,6 +157,12 @@ public final class DireConfig {
         if (fuseTicks < 1) fuseTicks = 1;
         if (maxBlastsPerTick < 1) maxBlastsPerTick = 1;
         if (maxChangesPerTick < 1) maxChangesPerTick = 1;
+        if (meteorBlocksPerTick < 1) meteorBlocksPerTick = 1;
+        if (meteorShowerIntervalDays < 11) meteorShowerIntervalDays = 11;
+        if (meteorStrikeRadiusMax < meteorStrikeRadiusMin) meteorStrikeRadiusMax = meteorStrikeRadiusMin;
+        if (meteorVentIntervalTicks < 5) meteorVentIntervalTicks = 5;
+        if (meteorApproachBlocks < 32) meteorApproachBlocks = 32;
+        meteorBlockDamage = meteorBlockDamage.toLowerCase(java.util.Locale.ROOT);
         save(file);
     }
 
@@ -115,6 +173,7 @@ public final class DireConfig {
             if (t == boolean.class) f.setBoolean(null, Boolean.parseBoolean(v));
             else if (t == int.class) f.setInt(null, Integer.parseInt(v));
             else if (t == double.class) f.setDouble(null, Double.parseDouble(v));
+            else if (t == String.class) f.set(null, v);
         } catch (ReflectiveOperationException | NumberFormatException ex) {
             Dire.LOG.warn("Bad config value {}={}", key, v);
         }

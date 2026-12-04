@@ -4,8 +4,17 @@ package com.workshopcraft.dire.fabric;
 import com.workshopcraft.dire.Dire;
 import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
+import com.workshopcraft.dire.meteor.MeteorCommand;
+import com.workshopcraft.dire.meteor.MeteorPlatform;
+import com.workshopcraft.dire.meteor.MeteorWork;
+import com.workshopcraft.dire.meteor.Meteors;
 import com.workshopcraft.dire.registry.DireContent;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -42,6 +51,12 @@ public class DireFabric implements ModInitializer {
         *///?}
         UseBlockCallback.EVENT.register((player, level, hand, hit) ->
                 GasEvents.lightGas(player, level, hand, hit) || GasEvents.fillBottle(player, level, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
+        MeteorPlatform.fakePlayer = FakePlayer::get;
+        MeteorPlatform.breakCheck = (level, pos, state, player) ->
+                PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, level.getBlockEntity(pos));
+        ServerTickEvents.END_SERVER_TICK.register(Meteors::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> MeteorWork.clear());
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> MeteorCommand.register(dispatcher));
     }
 }
 //?}

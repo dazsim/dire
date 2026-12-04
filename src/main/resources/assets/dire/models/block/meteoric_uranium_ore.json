@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "dire:block/meteoric_uranium_ore"
+  }
+}

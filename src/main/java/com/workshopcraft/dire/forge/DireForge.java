@@ -4,11 +4,21 @@ package com.workshopcraft.dire.forge;
 /*import com.workshopcraft.dire.Dire;
 import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
+import com.workshopcraft.dire.meteor.MeteorCommand;
+import com.workshopcraft.dire.meteor.MeteorPlatform;
+import com.workshopcraft.dire.meteor.MeteorWork;
+import com.workshopcraft.dire.meteor.Meteors;
 import com.workshopcraft.dire.registry.DireContent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
@@ -29,6 +39,13 @@ public class DireForge {
         MinecraftForge.EVENT_BUS.addListener(DireForge::onDeath);
         MinecraftForge.EVENT_BUS.addListener(DireForge::onUseItem);
         MinecraftForge.EVENT_BUS.addListener(DireForge::onUseBlock);
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent e) -> {
+            if (e.phase == TickEvent.Phase.END && ServerLifecycleHooks.getCurrentServer() != null) Meteors.tick(ServerLifecycleHooks.getCurrentServer());
+        });
+        MinecraftForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> MeteorWork.clear());
+        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MeteorCommand.register(e.getDispatcher()));
+        MeteorPlatform.fakePlayer = FakePlayerFactory::getMinecraft;
+        MeteorPlatform.breakCheck = (level, pos, state, player) -> !MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player));
         if (FMLEnvironment.dist == Dist.CLIENT) DireForgeClient.init(modBus);
     }
 
@@ -36,6 +53,7 @@ public class DireForge {
         e.register(Registries.BLOCK, h -> DireContent.registerBlocks(h::register));
         e.register(Registries.ITEM, h -> DireContent.registerItems(h::register));
         e.register(Registries.PARTICLE_TYPE, h -> DireContent.registerParticles(h::register));
+        e.register(Registries.ENTITY_TYPE, h -> DireContent.registerEntityTypes(h::register));
         e.register(Registries.RECIPE_SERIALIZER, h -> DireContent.registerRecipeSerializers(h::register));
     }
 

@@ -25,8 +25,10 @@ public class GasWispParticle extends SingleQuadParticle {
 /*public class GasWispParticle extends TextureSheetParticle {
 *///?}
     private final float peakAlpha;
+    private final boolean plume;
+    private final float startSize;
 
-    private GasWispParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, RandomSource random) {
+    private GasWispParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites, RandomSource random, boolean plume) {
         //? if >=26.1 {
         super(level, x, y, z, 0.0, 0.0, 0.0, sprites.get(random));
         //?} else {
@@ -48,6 +50,18 @@ public class GasWispParticle extends SingleQuadParticle {
         setColor(0.55F * shade, 0.95F * shade, 0.25F * shade);
         this.peakAlpha = 0.45F + lvl * 0.05F;
         this.alpha = 0.0F;
+        this.plume = plume;
+        if (plume) {
+            // meteor vent: a thick green column that rises and spreads
+            this.xd = (random.nextDouble() - 0.5) * 0.02;
+            this.yd = 0.06 + random.nextDouble() * 0.05;
+            this.zd = (random.nextDouble() - 0.5) * 0.02;
+            this.friction = 0.985F;
+            this.lifetime = 70 + random.nextInt(50);
+            this.quadSize = 0.25F + random.nextFloat() * 0.15F;
+            setColor(0.45F * shade, 0.9F * shade, 0.3F * shade);
+        }
+        this.startSize = this.quadSize;
     }
 
     @Override
@@ -55,6 +69,11 @@ public class GasWispParticle extends SingleQuadParticle {
         super.tick();
         float t = (float) this.age / this.lifetime;
         this.alpha = this.peakAlpha * Math.min(1.0F, Math.min(t * 5.0F, (1.0F - t) * 2.5F));
+        if (plume) {
+            this.quadSize = startSize * (1.0F + t * 3.0F);
+            this.xd += (this.random.nextDouble() - 0.5) * 0.004;
+            this.zd += (this.random.nextDouble() - 0.5) * 0.004;
+        }
     }
 
     //? if >=26.1 {
@@ -81,22 +100,32 @@ public class GasWispParticle extends SingleQuadParticle {
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
         private final SpriteSet sprites;
+        private final boolean plume;
 
         public Provider(SpriteSet sprites) {
+            this(sprites, false);
+        }
+
+        private Provider(SpriteSet sprites, boolean plume) {
             this.sprites = sprites;
+            this.plume = plume;
+        }
+
+        public static Provider plume(SpriteSet sprites) {
+            return new Provider(sprites, true);
         }
 
         //? if >=26.1 {
         @Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z,
                                        double xAux, double yAux, double zAux, RandomSource random) {
-            return new GasWispParticle(level, x, y, z, sprites, random);
+            return new GasWispParticle(level, x, y, z, sprites, random, plume);
         }
         //?} else {
         /*@Override
         public Particle createParticle(SimpleParticleType options, ClientLevel level, double x, double y, double z,
                                        double xAux, double yAux, double zAux) {
-            return new GasWispParticle(level, x, y, z, sprites, level.random);
+            return new GasWispParticle(level, x, y, z, sprites, level.random, plume);
         }
         *///?}
     }

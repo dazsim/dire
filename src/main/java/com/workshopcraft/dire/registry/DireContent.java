@@ -7,6 +7,8 @@ import com.workshopcraft.dire.armor.MaskItem;
 import com.workshopcraft.dire.armor.MaskTier;
 import com.workshopcraft.dire.armor.ReinforceRecipe;
 import com.workshopcraft.dire.gas.GasBlock;
+import com.workshopcraft.dire.meteor.MeteorEntity;
+import com.workshopcraft.dire.meteor.VentBlock;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleType;
@@ -18,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -182,6 +185,9 @@ public final class DireContent {
     public static GasBlock GAS;
     public static Block METEORIC_IRON_ORE;
     public static Block METEORIC_IRON_BLOCK;
+    public static Block METEORIC_URANIUM_ORE;
+    public static Block METEOR_VENT;
+    public static Block METEOR_CORE;
     public static Item BOTTLE_OF_GAS;
     public static Item GAS_MASK;
     public static Item RAW_METEORIC_IRON;
@@ -189,9 +195,12 @@ public final class DireContent {
     public static Item METEORIC_IRON_NUGGET;
     public static Item METEORIC_IRON_ORE_ITEM;
     public static Item METEORIC_IRON_BLOCK_ITEM;
+    public static Item METEORIC_URANIUM_ORE_ITEM;
+    public static Item METEOR_VENT_ITEM;
     public static final Map<MaskTier, Item> MASKS = new EnumMap<>(MaskTier.class);
     public static final Map<FilterKind, Item> FILTERS = new EnumMap<>(FilterKind.class);
     public static final SimpleParticleType GAS_WISP = new SimpleParticleType(false) {};
+    public static final SimpleParticleType VENT_PLUME = new SimpleParticleType(true) {};
 
     private DireContent() {}
 
@@ -228,6 +237,26 @@ public final class DireContent {
         METEORIC_IRON_BLOCK = new Block(block("meteoric_iron_block").mapColor(MapColor.TERRACOTTA_BROWN).requiresCorrectToolForDrops()
                 .strength(6.0F, 1200.0F).sound(SoundType.NETHERITE_BLOCK));
         r.accept(Dire.id("meteoric_iron_block"), METEORIC_IRON_BLOCK);
+        // looks like the plain ore, also drops raw uranium
+        METEORIC_URANIUM_ORE = new Block(block("meteoric_uranium_ore").mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(3.5F, 6.0F));
+        r.accept(Dire.id("meteoric_uranium_ore"), METEORIC_URANIUM_ORE);
+        METEOR_VENT = new VentBlock(block("meteor_vent").mapColor(MapColor.COLOR_GREEN).requiresCorrectToolForDrops()
+                .strength(4.0F, 6.0F).lightLevel(st -> 6));
+        r.accept(Dire.id("meteor_vent"), METEOR_VENT);
+        // only used to draw the flying meteor
+        METEOR_CORE = new Block(block("meteor_core").mapColor(MapColor.COLOR_ORANGE).noLootTable().strength(-1.0F, 3600000.0F).lightLevel(st -> 15));
+        r.accept(Dire.id("meteor_core"), METEOR_CORE);
+    }
+
+    public static void registerEntityTypes(BiConsumer<Identifier, EntityType<?>> r) {
+        var builder = EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC)
+                .sized(1.0F, 1.0F).clientTrackingRange(16).updateInterval(1).fireImmune().noSummon();
+        //? if >=1.21.2 {
+        MeteorEntity.TYPE = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Dire.id("meteor")));
+        //?} else {
+        /*MeteorEntity.TYPE = builder.build(Dire.id("meteor").toString());
+        *///?}
+        r.accept(Dire.id("meteor"), MeteorEntity.TYPE);
     }
 
     private static Item.Properties item(String name) {
@@ -285,10 +314,15 @@ public final class DireContent {
         r.accept(Dire.id("meteoric_iron_ore"), METEORIC_IRON_ORE_ITEM);
         METEORIC_IRON_BLOCK_ITEM = blockItem("meteoric_iron_block", METEORIC_IRON_BLOCK);
         r.accept(Dire.id("meteoric_iron_block"), METEORIC_IRON_BLOCK_ITEM);
+        METEORIC_URANIUM_ORE_ITEM = blockItem("meteoric_uranium_ore", METEORIC_URANIUM_ORE);
+        r.accept(Dire.id("meteoric_uranium_ore"), METEORIC_URANIUM_ORE_ITEM);
+        METEOR_VENT_ITEM = blockItem("meteor_vent", METEOR_VENT);
+        r.accept(Dire.id("meteor_vent"), METEOR_VENT_ITEM);
     }
 
     public static void registerParticles(BiConsumer<Identifier, ParticleType<?>> r) {
         r.accept(Dire.id("gas_wisp"), GAS_WISP);
+        r.accept(Dire.id("vent_plume"), VENT_PLUME);
     }
 
     //? if >=1.20.5 {
@@ -317,6 +351,8 @@ public final class DireContent {
             out.add(METEORIC_IRON_NUGGET);
         } else if (tab == NATURAL_TAB) {
             out.add(METEORIC_IRON_ORE_ITEM);
+            out.add(METEORIC_URANIUM_ORE_ITEM);
+            out.add(METEOR_VENT_ITEM);
         } else if (tab == BUILDING_TAB) {
             out.add(METEORIC_IRON_BLOCK_ITEM);
         }
@@ -337,6 +373,7 @@ public final class DireContent {
         registerComponents(direct(BuiltInRegistries.DATA_COMPONENT_TYPE));
         registerBlocks(direct(BuiltInRegistries.BLOCK));
         registerItems(direct(BuiltInRegistries.ITEM));
+        registerEntityTypes(direct(BuiltInRegistries.ENTITY_TYPE));
         registerParticles(direct(BuiltInRegistries.PARTICLE_TYPE));
         registerRecipeSerializers(direct(BuiltInRegistries.RECIPE_SERIALIZER));
     }

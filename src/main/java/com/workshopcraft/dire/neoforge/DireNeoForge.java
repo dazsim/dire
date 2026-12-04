@@ -4,6 +4,10 @@ package com.workshopcraft.dire.neoforge;
 /*import com.workshopcraft.dire.Dire;
 import com.workshopcraft.dire.armor.DireArmor;
 import com.workshopcraft.dire.gas.GasEvents;
+import com.workshopcraft.dire.meteor.MeteorCommand;
+import com.workshopcraft.dire.meteor.MeteorPlatform;
+import com.workshopcraft.dire.meteor.MeteorWork;
+import com.workshopcraft.dire.meteor.Meteors;
 import com.workshopcraft.dire.registry.DireContent;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.InteractionResult;
@@ -11,6 +15,15 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+//? if >=26.1 {
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+//?} else {
+/^import net.neoforged.neoforge.event.level.BlockEvent;
+^///?}
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -31,6 +44,15 @@ public class DireNeoForge {
         NeoForge.EVENT_BUS.addListener(DireNeoForge::onDeath);
         NeoForge.EVENT_BUS.addListener(DireNeoForge::onUseItem);
         NeoForge.EVENT_BUS.addListener(DireNeoForge::onUseBlock);
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post e) -> Meteors.tick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent e) -> MeteorWork.clear());
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> MeteorCommand.register(e.getDispatcher()));
+        MeteorPlatform.fakePlayer = FakePlayerFactory::getMinecraft;
+        //? if >=26.1 {
+        MeteorPlatform.breakCheck = (level, pos, state, player) -> !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled();
+        //?} else {
+        /^MeteorPlatform.breakCheck = (level, pos, state, player) -> !NeoForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player)).isCanceled();
+        ^///?}
     }
 
     private static void onRegister(RegisterEvent e) {
@@ -42,6 +64,7 @@ public class DireNeoForge {
         e.register(Registries.BLOCK, h -> DireContent.registerBlocks(h::register));
         e.register(Registries.ITEM, h -> DireContent.registerItems(h::register));
         e.register(Registries.PARTICLE_TYPE, h -> DireContent.registerParticles(h::register));
+        e.register(Registries.ENTITY_TYPE, h -> DireContent.registerEntityTypes(h::register));
     }
 
     private static void onTabs(BuildCreativeModeTabContentsEvent e) {
