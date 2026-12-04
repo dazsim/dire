@@ -6,7 +6,7 @@ Minecraft 1.20.1 (Fabric and Forge), 1.21.1, 26.1.x, 26.2 and 26.3 (Fabric and N
 
 ## Gas
 
-- Killing a zombie (or any zombie variant) leaves a small puff of gas. Killing a creeper leaves a bigger one. A creeper that explodes uses up its gas and leaves none.
+- Killing a zombie (or any zombie variant) leaves a small puff of gas and a corpse that keeps seeping more (see Corpses). A creeper gives twice as much. A creeper that explodes uses up its gas and leaves none.
 - Gas has 8 strength levels. It sinks first, then spreads sideways into weaker gas and looks a few blocks around for a drop to pour into, so it collects in pits and caves.
 - It fades slowly, faster under open sky. Water removes it.
 - You can see it as a sickly green haze, denser where the gas is stronger, with drifting green wisps. It glows faintly so you can spot it at night, but it gives off no real light.
@@ -58,6 +58,15 @@ L = leather, N = iron nugget, F = charcoal or dried kelp.
 - Bicarb tonic cures radiation, milk does not. Throw Core salt and a calcite block into a full water cauldron, then fill 3 bottles from it.
 - Safety lamp: copper ingot, iron nugget, copper ingot / iron bars, torch, iron bars / 3 copper ingots. Stands or hangs like a lantern and never lights gas. Its flame turns green and flickers near gas, faster and brighter the denser the gas, placed or held. Held, it only changes its look: vanilla has no moving block light.
 - Uranium lamp: the same with a uranium nugget in place of the torch. Never goes out, never lights gas, pushes hostile mobs out to 20 blocks and stops them spawning there. Bosses and the Warden ignore it (`dire:ignores_uranium_lamp`). Players within 4 blocks get radiation I.
+
+## Corpses
+
+- Zombies, creepers, spiders and skeletons (entity tag `dire:leaves_corpse`) leave a corpse instead of dropping loot. Hit it a few times to break it down and get the loot. Unharvested corpses rot away after 10 minutes and drop the normal loot then. Kills with no player around leave corpses too, so mob farms still work.
+- Zombies and creepers fall over and rot, seeping gas until you hit them. Creepers and zombies let some gas out the moment they die, the rest comes out of the corpse. Spiders flip onto their backs, twitch and curl up. Skeletons glow green, then collapse into a bone pile.
+- Swords (`dire:corpse_cutting_tools`) on a corpse also roll the loot table `dire:corpse/<namespace>/<mob>` if a datapack adds one. None ship yet.
+- At most 16 mob corpses within 16 blocks; past that the oldest rots away at once.
+- Players leave a corpse holding everything they would have dropped. Right-click it to take it all back, into the same slots where they are free. Only the owner (and ops) by default. No corpse with keepInventory. Void deaths put the corpse where you last stood, lava deaths put it on top of the lava. The items are kept in world save data, not on the entity, so a lost or killed corpse still drops them; `/dire corpses` lists stored corpses and `/dire corpses give <id> <player>` hands one over.
+- Gravestone mods: list their mod ids in `playerCorpsesOffWithMods` to turn player corpses off when one is installed. Dire never does this on its own.
 
 ## Config
 

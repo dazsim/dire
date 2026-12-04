@@ -1,6 +1,7 @@
 package com.workshopcraft.dire.meteor;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.workshopcraft.dire.corpse.CorpseCommand;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -45,7 +46,8 @@ public final class MeteorCommand {
                 //?} else {
                 /*.requires(s -> s.hasPermission(2))
                 *///?}
-                .then(meteor));
+                .then(meteor)
+                .then(CorpseCommand.node()));
     }
 
     private static int atEntities(CommandContext<CommandSourceStack> c, MeteorSize size, int delay) throws CommandSyntaxException {

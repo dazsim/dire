@@ -1,8 +1,10 @@
 package com.workshopcraft.dire.corpse;
 
 import com.workshopcraft.dire.Dire;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
@@ -51,8 +53,13 @@ public final class CorpseLook {
         }
     }
 
+    public static @Nullable EntityType<?> type(String id) {
+        Identifier key = Identifier.tryParse(id);
+        return key == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
+    }
+
     public static @Nullable Entity make(Level level, String mobId, String look) {
-        EntityType<?> type = EntityType.byString(mobId).orElse(null);
+        EntityType<?> type = type(mobId);
         if (type == null) return null;
         Entity e;
         try {

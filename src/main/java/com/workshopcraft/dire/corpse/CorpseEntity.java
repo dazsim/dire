@@ -319,6 +319,11 @@ public class CorpseEntity extends Entity {
     }
 
     @Override
+    public boolean canBeHitByProjectile() {
+        return false;
+    }
+
+    @Override
     public boolean isPushable() {
         return false;
     }

@@ -135,7 +135,7 @@ public final class Corpses {
     // hook for tool-specific extras, e.g. a sword on a spider; rolls dire:corpse/<mob> when the tool is in dire:corpse_cutting_tools
     static void extraDrops(ServerLevel level, CorpseEntity c, Player player) {
         if (!player.getMainHandItem().is(DireContent.CORPSE_CUTTING_TOOLS)) return;
-        EntityType<?> type = EntityType.byString(c.mobId()).orElse(null);
+        EntityType<?> type = CorpseLook.type(c.mobId());
         if (type == null) return;
         var key = EntityType.getKey(type);
         LivingEntity dummy = dummy(level, c, player);
