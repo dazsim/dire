@@ -250,7 +250,7 @@ public final class DireContent {
 
     public static void registerEntityTypes(BiConsumer<Identifier, EntityType<?>> r) {
         var builder = EntityType.Builder.<MeteorEntity>of(MeteorEntity::new, MobCategory.MISC)
-                .sized(1.0F, 1.0F).clientTrackingRange(16).updateInterval(1).fireImmune().noSummon();
+                .sized(1.0F, 1.0F).clientTrackingRange(16).updateInterval(1).fireImmune().noSummon().noSave();
         //? if >=1.21.2 {
         MeteorEntity.TYPE = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Dire.id("meteor")));
         //?} else {

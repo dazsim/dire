@@ -121,8 +121,8 @@ public class MeteorEntity extends Entity {
         Vec3 prev = new Vec3(xo, yo + r, zo);
         int n = switch (size()) {
             case SMALL -> 4;
-            case MEDIUM -> 10;
-            case LARGE -> 16;
+            case MEDIUM -> 20;
+            case LARGE -> 32;
         };
         for (int i = 0; i < n; i++) {
             double t = rnd.nextDouble();
@@ -132,6 +132,7 @@ public class MeteorEntity extends Entity {
             level.addAlwaysVisibleParticle(ParticleTypes.FLAME, true, x, y, z, (rnd.nextDouble() - 0.5) * 0.05, 0.02, (rnd.nextDouble() - 0.5) * 0.05);
             if (i % 2 == 0) level.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, true, x, y, z, 0.0, 0.03, 0.0);
             if (i % 4 == 0) level.addAlwaysVisibleParticle(ParticleTypes.LAVA, true, x, y, z, 0.0, 0.0, 0.0);
+            if (i % 3 == 0) level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, x, y, z, 0.0, 0.01, 0.0);
         }
         if (size() != MeteorSize.SMALL || tickCount % 2 == 0) {
             level.addAlwaysVisibleParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, prev.x, prev.y, prev.z, 0.0, 0.01, 0.0);

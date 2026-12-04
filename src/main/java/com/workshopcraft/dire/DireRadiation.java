@@ -9,7 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 
 // Dire's radiation profile and the one place the rest of the mod applies or cures radiation
 public final class DireRadiation {
-    // Tuning, all per effect level (level I is amplifier 0). Core's default is -2, 0.5, 0.15, 160, 200, 600, 0.5, 1.
+    // Tuning, all per effect level (level I is amplifier 0). The regen value is the multiplier itself: 0.35 means regeneration x0.35 at level I. Core's default is -2, 0.5, 0.15, 160, 200, 600, 0.5, 1.
     static final float MAX_HEALTH_PER_LEVEL = -2.0F;
     static final float REGEN_MULTIPLIER_PER_LEVEL = 0.35F;
     static final float NAUSEA_CHANCE_PER_LEVEL = 0.30F;
@@ -51,20 +51,12 @@ public final class DireRadiation {
         return e == null ? 0 : e.getAmplifier() + 1;
     }
 
-    /** Removes radiation. Milk does not, this is the path for the bicarb tonic. */
+    /** Removes radiation. Milk does not, this is the path for the bicarb tonic. Server side. */
     public static boolean cure(LivingEntity entity) {
-        //? if >=1.21 {
-        return entity.removeEffect(Radiation.holder());
-        //?} else {
-        /*return entity.removeEffect(Radiation.EFFECT);
-        *///?}
+        return Radiation.cure(entity);
     }
 
     private static MobEffectInstance instance(LivingEntity entity) {
-        //? if >=1.21 {
-        return entity.getEffect(Radiation.holder());
-        //?} else {
-        /*return entity.getEffect(Radiation.EFFECT);
-        *///?}
+        return Radiation.getEffect(entity);
     }
 }

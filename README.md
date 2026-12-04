@@ -60,7 +60,7 @@ The block tag `dire:ignites_gas` lists the flames that set gas off, the item tag
 
 ## Workshop Core
 
-Dire bundles Workshop Core (jar-in-jar, 1.0.0-alpha.14 or newer 1.x) and asks it for the uranium and salt features. Radiation uses the profile `dire:harsh`, defined in `DireRadiation` with all values in one place: -2 max health per level, nausea 30% per level (10 s per level, every 8 s), 1 damage per level every 20 s, regeneration down 35% per level, never below half a heart.
+Dire bundles Workshop Core (jar-in-jar, 1.0.0-alpha.15 or newer 1.x) and asks it for the uranium and salt features. Radiation uses the profile `dire:harsh`, defined in `DireRadiation` with all values in one place: -2 max health per level, nausea 30% per level (10 s per level, every 8 s), 1 damage per level every 20 s, regeneration multiplied by 0.35 at level I, never below half a heart.
 
 ## Building
 

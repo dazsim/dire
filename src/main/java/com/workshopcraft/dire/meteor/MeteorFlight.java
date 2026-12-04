@@ -17,6 +17,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -271,7 +272,8 @@ public final class MeteorFlight {
         BlockPos p = BlockPos.containing(pos);
         for (int i = 0; i < 4; i++) {
             BlockState st = level.getBlockState(p);
-            if (job.isQueued(p) || MeteorRules.airLike(st) || st.canBeReplaced()) {
+            boolean occupied = !level.getEntitiesOfClass(LivingEntity.class, new AABB(p)).isEmpty();
+            if (!occupied && (job.isQueued(p) || MeteorRules.airLike(st) || st.canBeReplaced())) {
                 job.place(p, DireContent.METEORIC_IRON_ORE.defaultBlockState());
                 break;
             }
@@ -283,20 +285,23 @@ public final class MeteorFlight {
 
     private void landBig() {
         double br = size.radius, cr = size.craterRadius;
-        // settle half a radius so the ball sits half buried
-        Vec3 c = pos.add(0.0, -br * 0.5, 0.0);
-        Vec3 cc = c.add(0.0, cr * 0.35, 0.0);
-        double floor = c.y - br * 0.6;
+        // a bowl cut down from the ground around the rest point, with the ball sunk in its floor
+        double gy = groundAround(pos, cr + 1.0);
+        double depth = br + 1.0;
+        Vec3 c = new Vec3(pos.x, gy - depth + br * 0.6, pos.z);
         BlockPos cp = BlockPos.containing(c);
         int R = (int) Math.ceil(cr) + 1;
+        int top0 = (int) Math.ceil(gy + cr);
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int dy = R; dy >= -R; dy--) {
+        for (int y = top0; y >= (int) Math.floor(gy - depth) - 1; y--) {
             for (int dx = -R; dx <= R; dx++) {
                 for (int dz = -R; dz <= R; dz++) {
-                    m.set(cp.getX() + dx, cp.getY() + dy, cp.getZ() + dz);
-                    double y = m.getY() + 0.5;
-                    if (y < floor) continue;
-                    if (dist2(m, cc) > cr * cr || dist2(m, c) <= br * br) continue;
+                    m.set(cp.getX() + dx, y, cp.getZ() + dz);
+                    double hx = m.getX() + 0.5 - c.x, hz = m.getZ() + 0.5 - c.z;
+                    double d2 = (hx * hx + hz * hz) / (cr * cr);
+                    if (d2 > 1.0) continue;
+                    if (m.getY() + 0.5 < gy - depth * (1.0 - d2)) continue;
+                    if (dist2(m, c) <= br * br) continue;
                     job.breakAt(m.immutable());
                 }
             }
@@ -336,6 +341,21 @@ public final class MeteorFlight {
             Gas.release(level, gasAt, gas);
             level.playSound(null, c.x, c.y, c.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 4.0F, 0.5F);
         });
+    }
+
+    // surface height around a point: median of the solid ground on a ring
+    private double groundAround(Vec3 at, double ring) {
+        List<Integer> hs = new ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4.0;
+            int x = (int) Math.floor(at.x + Math.cos(a) * ring), z = (int) Math.floor(at.z + Math.sin(a) * ring);
+            if (!level.isLoaded(new BlockPos(x, (int) at.y, z))) continue;
+            hs.add(level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z));
+        }
+        if (hs.isEmpty()) return at.y;
+        java.util.Collections.sort(hs);
+        double h = hs.get(hs.size() / 2);
+        return Mth.clamp(h, at.y - size.radius - 3.0, at.y + size.radius + 3.0);
     }
 
     private static double dist2(BlockPos p, Vec3 c) {
