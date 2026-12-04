@@ -69,6 +69,7 @@ public final class CorpseLook {
             /*e = type.create(level);
             *///?}
         } catch (Exception ex) {
+            Dire.LOG.warn("Could not make a corpse stand-in for {}", mobId, ex);
             return null;
         }
         if (e == null) return null;

@@ -3,6 +3,7 @@ package com.workshopcraft.dire.client;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.workshopcraft.dire.Dire;
 import com.workshopcraft.dire.corpse.CorpseEntity;
 import com.workshopcraft.dire.corpse.CorpseKind;
 import com.workshopcraft.dire.corpse.CorpseLook;
@@ -89,6 +90,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
             inner.displayFireAnimation = false;
             s.inner = inner;
         } catch (Exception ex) {
+            Dire.LOG.warn("Could not draw corpse of {}", e.mobId(), ex);
             e.clientDummyFailed = true;
             e.clientDummy = null;
         }
@@ -157,6 +159,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
                     EntityRenderer r = dispatcher.getRenderer(d);
                     r.render(d, 0.0F, partialTicks, pose, buffers, e.glowing(partialTicks) ? LightTexture.FULL_BRIGHT : light);
                 } catch (Exception ex) {
+                    Dire.LOG.warn("Could not draw corpse of {}", e.mobId(), ex);
                     e.clientDummyFailed = true;
                     e.clientDummy = null;
                 }
@@ -187,6 +190,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
             e.clientDummyFailed = true;
             return null;
         }
+        // a client-made entity has no id on newer versions; keep it clear of real ones
+        d.setId(-1000000 - e.getId());
         d.setYRot(0.0F);
         d.setXRot(0.0F);
         d.yRotO = 0.0F;

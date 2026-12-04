@@ -86,7 +86,7 @@ tasks {
             "minecraft" to sc.properties.get<String>("mod.mc_compat"),
             "neoforge" to sc.properties.get<String>("deps.neo_compat"),
             "fml" to sc.properties.get<String>("deps.neo_fml_compat"),
-            "logo_key" to if (sc.current.parsed >= "26.3") "iconFile" else "logoFile",
+            "logo_key" to if (sc.current.parsed >= "26.2") "iconFile" else "logoFile",
             "pack_format" to packProp("mod.pack_format"),
             "pack_min" to packProp("mod.pack_min"),
             "pack_max" to packProp("mod.pack_max"),
