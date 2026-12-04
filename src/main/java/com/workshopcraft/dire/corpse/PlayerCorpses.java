@@ -9,13 +9,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
@@ -49,7 +47,7 @@ public final class PlayerCorpses {
         *///?}
     }
 
-    private static int minY(Level level) {
+    static int minY(Level level) {
         //? if >=1.21.2 {
         return level.getMinY();
         //?} else {
@@ -57,7 +55,7 @@ public final class PlayerCorpses {
         *///?}
     }
 
-    private static int maxY(Level level) {
+    static int maxY(Level level) {
         //? if >=1.21.2 {
         return level.getMaxY();
         //?} else {
@@ -144,15 +142,7 @@ public final class PlayerCorpses {
                 }
             }
         }
-        BlockPos b = BlockPos.containing(pos);
-        int max = maxY(level);
-        for (int i = 0; i < 96 && b.getY() < max; i++) {
-            BlockState st = level.getBlockState(b);
-            if (!level.getFluidState(b).is(FluidTags.LAVA) && !st.isSuffocating(level, b)) break;
-            b = b.above();
-        }
-        double y = b.getY() == BlockPos.containing(pos).getY() ? pos.y : b.getY();
-        return new Placement(level, new Vec3(pos.x, y, pos.z));
+        return new Placement(level, Corpses.safeSpot(level, pos));
     }
 
     static boolean stillStored(CorpseEntity c) {

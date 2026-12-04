@@ -9,6 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -68,12 +69,14 @@ public final class Corpses {
         float yaw = e.yBodyRot;
         float w = e.getBbWidth();
         float h = e.getBbHeight();
-        CorpseEntity c = CorpseEntity.create(level, kind, e.position(), yaw, w, h);
+        if (e.getY() < PlayerCorpses.minY(level)) return;
+        Vec3 at = safeSpot(level, e.position());
+        CorpseEntity c = CorpseEntity.create(level, kind, at, yaw, w, h);
         c.setLook(EntityType.getKey(e.getType()).toString(), CorpseLook.capture(e));
         c.byPlayer = byPlayer;
         // the body ends up lying beside where it stood, so the hitbox sits on it
         Vec3 shift = fallShift(kind, yaw, h, c.side());
-        c.place(e.getX() + shift.x, e.getY(), e.getZ() + shift.z, yaw);
+        c.place(at.x + shift.x, at.y, at.z + shift.z, yaw);
         int gas = gasFor(e);
         int puff = (int) Math.round(gas * DireConfig.corpseGasOnDeath);
         c.gasLeft = gas - puff;
@@ -81,6 +84,33 @@ public final class Corpses {
         if (!level.addFreshEntity(c)) return;
         CORPSED.add(e);
         if (puff > 0) Gas.release(level, BlockPos.containing(e.getX(), e.getY() + h * 0.5, e.getZ()), puff);
+    }
+
+    // up out of lava or a wall, otherwise down onto the floor
+    static Vec3 safeSpot(ServerLevel level, Vec3 pos) {
+        BlockPos start = BlockPos.containing(pos);
+        BlockPos b = start;
+        int max = PlayerCorpses.maxY(level);
+        for (int i = 0; i < 96 && b.getY() < max; i++) {
+            if (!level.getFluidState(b).is(FluidTags.LAVA) && !level.getBlockState(b).isSuffocating(level, b)) break;
+            b = b.above();
+        }
+        return b.equals(start) ? settle(level, pos) : new Vec3(pos.x, b.getY(), pos.z);
+    }
+
+    // drop to the floor (or a liquid surface) below, no further than 32 blocks
+    static Vec3 settle(ServerLevel level, Vec3 pos) {
+        BlockPos b = BlockPos.containing(pos);
+        int min = PlayerCorpses.minY(level);
+        for (int i = 0; i < 32; i++) {
+            BlockPos below = b.below();
+            if (below.getY() < min) return pos;
+            if (!level.getBlockState(below).getCollisionShape(level, below).isEmpty() || !level.getFluidState(below).isEmpty()) {
+                return i == 0 ? pos : new Vec3(pos.x, b.getY(), pos.z);
+            }
+            b = below;
+        }
+        return pos;
     }
 
     public static Vec3 fallShift(CorpseKind kind, float yaw, float h, int side) {

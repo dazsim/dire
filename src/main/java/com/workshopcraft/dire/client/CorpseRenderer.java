@@ -179,7 +179,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
         if (e.kind() == CorpseKind.PLAYER) {
             UUID id = e.ownerUuid();
             String name = e.ownerName().isEmpty() ? "Player" : e.ownerName();
-            d = new RemotePlayer(level, new GameProfile(id != null ? id : new UUID(0L, 0L), name));
+            d = new CorpsePlayer(level, new GameProfile(id != null ? id : new UUID(0L, 0L), name));
         } else {
             d = CorpseLook.make(level, e.mobId(), e.look());
         }
@@ -201,6 +201,14 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
         }
         e.clientDummy = d;
         return d;
+    }
+
+    // a stand-in player with every skin layer shown
+    private static final class CorpsePlayer extends RemotePlayer {
+        CorpsePlayer(ClientLevel level, GameProfile profile) {
+            super(level, profile);
+            getEntityData().set(DATA_PLAYER_MODE_CUSTOMISATION, (byte) 0x7F);
+        }
     }
 
     private static void moveDummy(Entity d, double x, double y, double z) {
