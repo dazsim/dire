@@ -83,6 +83,8 @@ public final class Corpses {
         makeRoom(level, c.position());
         if (!level.addFreshEntity(c)) return;
         CORPSED.add(e);
+        // the corpse takes over the death animation, so the mob itself goes next tick
+        e.deathTime = Math.max(e.deathTime, 19);
         if (puff > 0) Gas.release(level, BlockPos.containing(e.getX(), e.getY() + h * 0.5, e.getZ()), puff);
     }
 
