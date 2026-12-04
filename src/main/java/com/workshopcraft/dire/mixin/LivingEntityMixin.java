@@ -36,7 +36,7 @@ public abstract class LivingEntityMixin {
         if (!Corpses.corpsed(self)) GasEvents.onDeath(self);
     }
 
-    //? if >=1.20.5 {
+    //? if >=1.21.2 {
     @Inject(method = "dropFromLootTable(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V", at = @At("HEAD"), cancellable = true)
     private void dire$corpseKeepsLoot(ServerLevel level, DamageSource source, boolean byPlayer, CallbackInfo ci) {
         if (Corpses.corpsed((LivingEntity) (Object) this)) ci.cancel();
