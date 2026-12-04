@@ -29,3 +29,5 @@ runs
 .DS_Store
 logs
 release-jars
+test-run
+test-shots

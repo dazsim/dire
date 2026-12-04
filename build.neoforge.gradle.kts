@@ -17,8 +17,9 @@ val requiredJava = when {
     else -> JavaVersion.VERSION_21
 }
 
-// json whose format changed between versions; 26.2 and 26.3 read the 26.1 files
+// json whose format changed between versions; 26.2 reads the 26.1 files
 val era = when {
+    sc.current.parsed >= "26.3" -> "26.3"
     sc.current.parsed >= "26.1" -> "26.1"
     sc.current.parsed >= "1.21" -> "1.21.1"
     else -> "1.20.1"
