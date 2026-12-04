@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    },
+    "F": [
+      {
+        "item": "minecraft:charcoal"
+      },
+      {
+        "item": "minecraft:dried_kelp"
+      }
+    ]
+  },
+  "pattern": [
+    "LLL",
+    "L L",
+    "NFN"
+  ],
+  "result": {
+    "item": "dire:gas_mask"
+  }
+}

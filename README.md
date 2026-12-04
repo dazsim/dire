@@ -2,7 +2,7 @@
 
 A green toxic gas for Minecraft. It hurts anything standing in it, sinks into low ground and goes up with a bang if it meets a flame.
 
-Minecraft 26.1 to 26.1.x, NeoForge and Fabric (Fabric needs Fabric API).
+Minecraft 1.20.1 (Fabric and Forge), 1.21.1, 26.1.x, 26.2 and 26.3 (Fabric and NeoForge). Fabric needs Fabric API.
 
 ## Gas
 
@@ -15,7 +15,7 @@ Minecraft 26.1 to 26.1.x, NeoForge and Fabric (Fabric needs Fabric API).
 
 ## Fire
 
-Torches, wall torches, copper torches, campfires, fire, lava, lit furnaces, smokers and blast furnaces, lit candles and lit candle cakes, flint and steel, fire charges, burning arrows and anything on fire set gas off. So does a player or mob holding a torch or copper torch in either hand while standing in gas. Lanterns, soul torches, soul lanterns and soul campfires are safe, placed or held.
+Torches, wall torches, copper torches (where the game has them), campfires, fire, lava, lit furnaces, smokers and blast furnaces, lit candles and lit candle cakes, flint and steel, fire charges, burning arrows and anything on fire set gas off. So does a player or mob holding a torch or copper torch in either hand while standing in gas. Lanterns, soul torches, soul lanterns and soul campfires are safe, placed or held.
 
 A flame in gas hisses like a creeper for about 1.5 seconds, then the gas burns. The burn spreads block to block through the whole cloud as a wave of small creeper-like blasts, so a big pool covers more ground and does more damage than a small one. Blasts break blocks unless the mobGriefing gamerule is off or block breaking is turned off in the config. TNT and other explosions that break blocks also set gas off.
 
@@ -42,4 +42,4 @@ The block tag `dire:ignites_gas` lists the flames that set gas off, the item tag
 
 ## Building
 
-`./gradlew build`. Jars end up in `neoforge/build/libs` and `fabric/build/libs`.
+Stonecutter multi-version build. `./gradlew build` builds every version; `./gradlew :1.21.1-fabric:build` builds one. Jars end up in `versions/<version>-<loader>/build/libs`. Versions and loader dependencies live in `stonecutter.properties.toml`; resource files whose format changed between versions live in `src/eras`.

@@ -17,6 +17,7 @@ out
 # gradle
 build
 .gradle
+.kotlin
 
 # other
 eclipse
@@ -27,3 +28,4 @@ runs
 .vscode
 .DS_Store
 logs
+release-jars

@@ -1,0 +1,64 @@
+package com.workshopcraft.dire.forge;
+
+//? if forge {
+/*import com.workshopcraft.dire.Dire;
+import com.workshopcraft.dire.gas.GasEvents;
+import com.workshopcraft.dire.registry.DireContent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.InteractionResult;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.loading.FMLPaths;
+import net.minecraftforge.registries.RegisterEvent;
+
+@Mod(Dire.MOD_ID)
+public class DireForge {
+    public DireForge() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        Dire.init(FMLPaths.CONFIGDIR.get());
+        modBus.addListener(DireForge::onRegister);
+        modBus.addListener(DireForge::onTabs);
+        MinecraftForge.EVENT_BUS.addListener(DireForge::onDeath);
+        MinecraftForge.EVENT_BUS.addListener(DireForge::onUseItem);
+        MinecraftForge.EVENT_BUS.addListener(DireForge::onUseBlock);
+        if (FMLEnvironment.dist == Dist.CLIENT) DireForgeClient.init(modBus);
+    }
+
+    private static void onRegister(RegisterEvent e) {
+        e.register(Registries.BLOCK, h -> DireContent.registerBlocks(h::register));
+        e.register(Registries.ITEM, h -> DireContent.registerItems(h::register));
+        e.register(Registries.PARTICLE_TYPE, h -> DireContent.registerParticles(h::register));
+    }
+
+    private static void onTabs(BuildCreativeModeTabContentsEvent e) {
+        if (e.getTabKey() == DireContent.COMBAT_TAB) e.accept(DireContent.GAS_MASK);
+        if (e.getTabKey() == DireContent.INGREDIENTS_TAB) e.accept(DireContent.BOTTLE_OF_GAS);
+    }
+
+    private static void onDeath(LivingDeathEvent e) {
+        if (!e.isCanceled()) GasEvents.onDeath(e.getEntity());
+    }
+
+    private static void onUseItem(PlayerInteractEvent.RightClickItem e) {
+        if (GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+
+    private static void onUseBlock(PlayerInteractEvent.RightClickBlock e) {
+        if (GasEvents.lightGas(e.getEntity(), e.getLevel(), e.getHand(), e.getHitVec())
+                || GasEvents.fillBottle(e.getEntity(), e.getLevel(), e.getHand())) {
+            e.setCanceled(true);
+            e.setCancellationResult(InteractionResult.SUCCESS);
+        }
+    }
+}
+*///?}

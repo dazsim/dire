@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:fire",
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    {
+      "id": "minecraft:copper_torch",
+      "required": false
+    },
+    {
+      "id": "minecraft:copper_wall_torch",
+      "required": false
+    },
+    "minecraft:campfire",
+    "minecraft:furnace",
+    "minecraft:smoker",
+    "minecraft:blast_furnace",
+    "#minecraft:candles",
+    "#minecraft:candle_cakes"
+  ]
+}

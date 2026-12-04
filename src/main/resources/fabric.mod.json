@@ -1,0 +1,27 @@
+{
+    "schemaVersion": 1,
+    "id": "${id}",
+    "version": "${version}",
+    "name": "${name}",
+    "description": "${description}",
+    "authors": [
+        "${author}"
+    ],
+    "license": "${license}",
+    "icon": "dire_logo.png",
+    "environment": "*",
+    "entrypoints": {
+        "client": [
+            "com.workshopcraft.dire.fabric.DireFabricClient"
+        ],
+        "main": [
+            "com.workshopcraft.dire.fabric.DireFabric"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=${loader}",
+        "fabric-api": "*",
+        "minecraft": "${minecraft}",
+        "java": ">=${java}"
+    }
+}

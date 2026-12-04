@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:torch",
+    {
+      "id": "minecraft:copper_torch",
+      "required": false
+    }
+  ]
+}
